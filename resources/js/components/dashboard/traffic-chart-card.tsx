@@ -1,8 +1,21 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AreaChart, type TrafficPoint } from './area-chart';
 
-interface TrafficChartCardProps {
+export interface MonthlyTrafficItem {
+    key: string;
+    day: string;
+    fullMonth?: string;
+    year?: number;
+    monthNum?: number;
+    pageviews: number;
+    visits: number;
+    articlesCount?: number;
+}
+
+export interface TrafficChartCardProps {
     weeklyTraffic: TrafficPoint[];
+    monthlyTraffic?: MonthlyTrafficItem[];
+    thirtyDaysTraffic?: TrafficPoint[];
     chartTitle?: string;
     chartSubtitle?: string;
 }

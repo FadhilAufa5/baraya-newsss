@@ -249,6 +249,24 @@ class NewsController extends Controller
         return to_route('news.index');
     }
 
+    public function uploadImage(Request $request)
+    {
+        if (!auth()->user()?->can('create news') && !auth()->user()?->can('edit news')) {
+            abort(403, 'Unauthorized');
+        }
+
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+        ]);
+
+        $file = $request->file('image');
+        $path = $file->store('news/content', 'public');
+
+        return response()->json([
+            'url' => '/storage/' . $path,
+        ]);
+    }
+
     public function show(News $news)
     {
         if (!auth()->check() && $news->status !== 'published') {
