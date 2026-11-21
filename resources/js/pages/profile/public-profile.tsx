@@ -70,6 +70,8 @@ function formatDateShort(s: string | null): string {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
+    'Kota Bogor': 'bg-emerald-600 text-white',
+    'Jawa Barat': 'bg-red-700 text-white',
     Nasional: 'bg-red-600 text-white',
     Internasional: 'bg-blue-600 text-white',
     Politik: 'bg-violet-600 text-white',

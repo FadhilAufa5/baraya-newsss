@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
+import { Search, X } from 'lucide-react';
 
 interface CategoryTabsProps {
     categories: string[];
@@ -15,11 +16,54 @@ export function CategoryTabs({
     activeCategory,
     onCategoryClick,
 }: CategoryTabsProps) {
+    const [search, setSearch] = useState('');
+    const [showSearch, setShowSearch] = useState(false);
     const isAllActive = activeCategory === 'Semua' || !activeCategory;
+
+    const filteredCategories = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        if (!q) return categories;
+        return categories.filter((cat) => cat.toLowerCase().includes(q));
+    }, [categories, search]);
 
     return (
         <div className="relative border-b border-gray-200 dark:border-gray-800 pb-3">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                {/* Search category button / input */}
+                {showSearch ? (
+                    <div className="flex items-center rounded-full border border-red-500 bg-white dark:bg-gray-800 px-2.5 py-1 text-xs shrink-0 shadow-xs">
+                        <Search className="size-3.5 text-red-500 mr-1.5 shrink-0" />
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari kategori..."
+                            className="w-28 sm:w-36 bg-transparent text-xs text-gray-800 dark:text-gray-100 placeholder:text-gray-400 outline-none"
+                            autoFocus
+                        />
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSearch('');
+                                setShowSearch(false);
+                            }}
+                            className="p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 ml-1"
+                        >
+                            <X className="size-3" />
+                        </button>
+                    </div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => setShowSearch(true)}
+                        className="shrink-0 flex items-center gap-1 rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:border-red-400 hover:text-red-600 transition-colors"
+                        title="Cari kategori"
+                    >
+                        <Search className="size-3.5" />
+                        <span className="hidden sm:inline">Cari</span>
+                    </button>
+                )}
+
                 {/* Tab: Semua Kategori */}
                 <button
                     onClick={() => onCategoryClick('Semua')}
@@ -42,7 +86,7 @@ export function CategoryTabs({
                 </button>
 
                 {/* Categories Tabs */}
-                {categories.map((cat) => {
+                {filteredCategories.map((cat) => {
                     const count = categoryCounts[cat] ?? 0;
                     const isSelected = activeCategory === cat;
                     return (

@@ -10,9 +10,12 @@ import { RecentArticlesTable, type Article } from '@/components/dashboard/recent
 import { TopArticlesCard, type TopArticleItem } from '@/components/dashboard/top-articles-card';
 import { NotificationsPopover, type NotificationItem } from '@/components/dashboard/notifications-popover';
 import { type TrafficPoint } from '@/components/dashboard/area-chart';
+import { type MonthlyTrafficItem } from '@/components/dashboard/month-detail-dialog';
 
 interface DashboardProps extends DashboardStatsProps {
     weeklyTraffic: TrafficPoint[];
+    monthlyTraffic?: MonthlyTrafficItem[];
+    thirtyDaysTraffic?: TrafficPoint[];
     chartTitle?: string;
     chartSubtitle?: string;
     categoryDistribution: CategoryStat[];
@@ -25,6 +28,8 @@ interface DashboardProps extends DashboardStatsProps {
 export default function Dashboard({
     stats,
     weeklyTraffic,
+    monthlyTraffic = [],
+    thirtyDaysTraffic = [],
     chartTitle,
     chartSubtitle,
     categoryDistribution = [],
@@ -77,6 +82,8 @@ export default function Dashboard({
                 <div className="grid gap-4 lg:grid-cols-3">
                     <TrafficChartCard
                         weeklyTraffic={weeklyTraffic}
+                        monthlyTraffic={monthlyTraffic}
+                        thirtyDaysTraffic={thirtyDaysTraffic}
                         chartTitle={chartTitle}
                         chartSubtitle={chartSubtitle}
                     />

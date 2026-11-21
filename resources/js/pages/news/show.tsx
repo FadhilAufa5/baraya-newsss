@@ -88,6 +88,8 @@ const STATUS_CONFIG = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
+    'Kota Bogor': 'bg-emerald-600',
+    'Jawa Barat': 'bg-red-700',
     Nasional: 'bg-red-600',
     Internasional: 'bg-blue-600',
     Politik: 'bg-violet-600',

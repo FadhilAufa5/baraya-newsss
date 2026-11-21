@@ -1,14 +1,25 @@
-import AppLogoIcon from '@/components/app-logo-icon';
+import type { HTMLAttributes } from 'react';
 
-export default function AppLogo() {
+interface AppLogoProps extends HTMLAttributes<HTMLDivElement> {
+    className?: string;
+}
+
+export default function AppLogo({ className = '', ...props }: AppLogoProps) {
     return (
-        <div className="flex items-center gap-2.5 select-none">
-            <AppLogoIcon className="h-14 w-auto object-contain" />
-            <div className="grid flex-1 text-left text-sm">
-                <span className="truncate leading-tight font-black tracking-tight text-gray-800 dark:text-white">
-                    araya<span className="text-red-600">News</span>
-                </span>
-            </div>
+        <div className={`flex items-center select-none ${className}`} {...props}>
+            {/* Tampilan ketika TIDAK di-minimize (expanded): logobaraya.png */}
+            <img
+                src="/logobaraya.png"
+                alt="Baraya News"
+                className="h-10 w-auto max-w-[170px] object-contain group-data-[collapsible=icon]:hidden transition-all duration-200"
+            />
+
+            {/* Tampilan ketika DI-MINIMIZE (collapsed): logoB.png */}
+            <img
+                src="/logoB.png"
+                alt="Baraya News"
+                className="hidden size-8 object-contain group-data-[collapsible=icon]:block transition-all duration-200 shrink-0 mx-auto"
+            />
         </div>
     );
 }

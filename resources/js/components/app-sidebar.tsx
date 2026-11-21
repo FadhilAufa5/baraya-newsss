@@ -101,11 +101,11 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader className="pb-4 pt-5 px-4 mb-2">
+            <SidebarHeader className="pb-4 pt-5 px-4 mb-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:pt-4 group-data-[collapsible=icon]:pb-2 group-data-[collapsible=icon]:mb-0">
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                    <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+                        <SidebarMenuButton size="lg" asChild className="hover:bg-transparent active:bg-transparent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0">
+                            <Link href={dashboard()} prefetch className="flex items-center justify-start group-data-[collapsible=icon]:justify-center w-full">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

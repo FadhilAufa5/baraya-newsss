@@ -14,9 +14,10 @@ import type { NewsFormData } from '@/components/news/types';
 
 interface Props {
     categories: string[];
+    categoryCounts?: Record<string, number>;
 }
 
-export default function CreateNews({ categories }: Props) {
+export default function CreateNews({ categories, categoryCounts }: Props) {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const overrideStatusRef = useRef<'draft' | 'published' | 'archived'>('draft');
 
@@ -103,6 +104,7 @@ export default function CreateNews({ categories }: Props) {
                             data={data}
                             errors={errors}
                             categories={categories}
+                            categoryCounts={categoryCounts}
                             onDataChange={handleDataChange}
                             onTitleChange={handleTitleChange}
                         />

@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SearchableCategorySelect } from '@/components/ui/searchable-category-select';
 import InputError from '@/components/input-error';
 import type { NewsFormData, NewsErrors } from './types';
 
@@ -11,11 +11,12 @@ interface Props {
     data: NewsFormData;
     errors: NewsErrors;
     categories: string[];
+    categoryCounts?: Record<string, number>;
     onDataChange: (key: keyof NewsFormData, value: unknown) => void;
     onTitleChange: (val: string) => void;
 }
 
-export default function ArticleInfoCard({ data, errors, categories, onDataChange, onTitleChange }: Props) {
+export default function ArticleInfoCard({ data, errors, categories, categoryCounts, onDataChange, onTitleChange }: Props) {
     return (
         <Card>
             <CardHeader className="pb-3">
@@ -62,16 +63,14 @@ export default function ArticleInfoCard({ data, errors, categories, onDataChange
                         <Label htmlFor="category">
                             Kategori <span className="text-destructive">*</span>
                         </Label>
-                        <Select value={data.category} onValueChange={(v) => onDataChange('category', v)}>
-                            <SelectTrigger id="category">
-                                <SelectValue placeholder="Pilih kategori..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {categories.map((c) => (
-                                    <SelectItem key={c} value={c}>{c}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <SearchableCategorySelect
+                            id="category"
+                            value={data.category}
+                            onValueChange={(v) => onDataChange('category', v)}
+                            categories={categories}
+                            categoryCounts={categoryCounts}
+                            placeholder="Pilih kategori..."
+                        />
                         <InputError message={errors.category} />
                     </div>
 

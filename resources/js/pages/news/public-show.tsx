@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Head, usePage, router, useForm } from '@inertiajs/react';
 import { Header } from '@/components/welcome/header';
 import { Footer } from '@/components/welcome/footer';
@@ -6,10 +6,19 @@ import { AdBanner } from '@/components/welcome/ad-banner';
 import { GradientPlaceholder } from '@/components/welcome/gradient-placeholder';
 import { imageUrl } from '@/lib/utils';
 import {
-    Clock, Eye, User, Calendar, Tag, ChevronRight, ArrowLeft,
-    Share2, Facebook, Twitter, Link2, CheckCheck, Flame,
-    MessageSquare, Send, Trash2, LogIn, Lock,
+    Clock, Calendar, Tag, ChevronRight, ArrowLeft,
+    Share2, Facebook, Link2, CheckCheck, Flame,
+    MessageSquare, Send, Trash2,
 } from 'lucide-react';
+
+// ─── WhatsApp Icon ────────────────────────────────────────────────────────────
+const WhatsAppIcon = React.memo(function WhatsAppIcon({ className }: { className?: string }) {
+    return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+    );
+});
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -98,6 +107,8 @@ function formatDateShort(s: string | null): string {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
+    'Kota Bogor': 'bg-emerald-600 text-white',
+    'Jawa Barat': 'bg-red-700 text-white',
     Nasional: 'bg-red-600 text-white',
     Internasional: 'bg-blue-600 text-white',
     Politik: 'bg-violet-600 text-white',
@@ -114,6 +125,8 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 const CATEGORY_TEXT: Record<string, string> = {
+    'Kota Bogor': 'text-emerald-600',
+    'Jawa Barat': 'text-red-700',
     Nasional: 'text-red-600',
     Internasional: 'text-blue-600',
     Politik: 'text-violet-600',
@@ -130,25 +143,46 @@ const CATEGORY_TEXT: Record<string, string> = {
 };
 
 // ─── Reading Progress Bar ─────────────────────────────────────────────────────
+// Pakai useRef → update DOM langsung, ZERO re-render, tidak membuang frame
 
 function ReadingProgress() {
-    const [progress, setProgress] = useState(0);
+    const barRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const onScroll = () => {
+            if (!barRef.current) return;
             const el = document.documentElement;
-            const scrolled = el.scrollTop;
             const total = el.scrollHeight - el.clientHeight;
-            setProgress(total > 0 ? Math.min((scrolled / total) * 100, 100) : 0);
+            const pct = total > 0 ? Math.min((el.scrollTop / total) * 100, 100) : 0;
+            barRef.current.style.width = `${pct}%`;
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
     return (
-        <div className="fixed top-0 left-0 z-[60] h-[3px] w-full bg-transparent">
-            <div
-                className="h-full bg-red-600 transition-all duration-100"
-                style={{ width: `${progress}%` }}
-            />
+        <div className="fixed top-0 left-0 z-[60] h-[3px] w-full bg-transparent pointer-events-none">
+            <div ref={barRef} className="h-full bg-red-600 will-change-[width]" style={{ width: '0%' }} />
+        </div>
+    );
+}
+
+// ─── Copy Link Modal ──────────────────────────────────────────────────────────
+// Always mounted → animasi CSS fade-in/out, tidak ada flicker mount/unmount
+
+function CopiedModal({ show }: { show: boolean }) {
+    return (
+        <div
+            className={`fixed inset-0 z-[200] flex items-center justify-center pointer-events-none transition-opacity duration-200 ${show ? 'opacity-100' : 'opacity-0'}`}
+            aria-hidden={!show}
+        >
+            <div className={`flex flex-col items-center gap-3 rounded-2xl bg-white dark:bg-gray-900 shadow-2xl border border-gray-100 dark:border-gray-800 px-8 py-6 transition-transform duration-200 ${show ? 'scale-100' : 'scale-90'}`}>
+                <div className="flex size-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40">
+                    <CheckCheck className="size-7 text-green-600 dark:text-green-400" />
+                </div>
+                <div className="text-center">
+                    <p className="text-sm font-bold text-gray-900 dark:text-white">Link berhasil disalin!</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Tempelkan di mana saja untuk berbagi</p>
+                </div>
+            </div>
         </div>
     );
 }
@@ -157,44 +191,73 @@ function ReadingProgress() {
 
 function ShareButtons({ title }: { title: string }) {
     const [copied, setCopied] = useState(false);
-    const url = typeof window !== 'undefined' ? window.location.href : '';
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    // Stable URL — hanya dibaca sekali saat mount
+    const url = useMemo(() => (typeof window !== 'undefined' ? window.location.href : ''), []);
 
-    const copyLink = () => {
-        navigator.clipboard.writeText(url).then(() => {
+    // Cleanup timer saat unmount agar tidak ada memory leak
+    useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+
+    const copyLink = useCallback(async () => {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                // Fallback untuk HTTP / browser lama
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        });
-    };
+            if (timerRef.current) clearTimeout(timerRef.current);
+            timerRef.current = setTimeout(() => setCopied(false), 2500);
+        } catch (err) {
+            console.error('Gagal menyalin link:', err);
+        }
+    }, [url]);
 
     return (
-        <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                <Share2 className="size-3.5" /> Bagikan:
-            </span>
-            <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
-                target="_blank" rel="noopener noreferrer"
-                className="flex size-8 items-center justify-center rounded-full bg-[#1877f2] text-white hover:bg-[#166fe5] transition-colors"
-                aria-label="Share to Facebook"
-            >
-                <Facebook className="size-4" />
-            </a>
-            <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
-                target="_blank" rel="noopener noreferrer"
-                className="flex size-8 items-center justify-center rounded-full bg-black text-white hover:bg-gray-800 transition-colors"
-                aria-label="Share to X (Twitter)"
-            >
-                <Twitter className="size-4" />
-            </a>
-            <button
-                onClick={copyLink}
-                className="flex size-8 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:border-red-400 hover:text-red-600 transition-colors"
-                aria-label="Copy link"
-            >
-                {copied ? <CheckCheck className="size-4 text-green-500" /> : <Link2 className="size-4" />}
-            </button>
-        </div>
+        <>
+            <CopiedModal show={copied} />
+            <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                    <Share2 className="size-3.5" /> Bagikan:
+                </span>
+                <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+                    target="_blank" rel="noopener noreferrer"
+                    className="flex size-8 items-center justify-center rounded-full bg-[#1877f2] text-white hover:bg-[#166fe5] transition-colors"
+                    aria-label="Share to Facebook"
+                >
+                    <Facebook className="size-4" />
+                </a>
+                <a
+                    href={`https://wa.me/?text=${encodeURIComponent(title + '\n' + url)}`}
+                    target="_blank" rel="noopener noreferrer"
+                    className="flex size-8 items-center justify-center rounded-full bg-[#25D366] text-white hover:bg-[#1ebe5d] transition-colors"
+                    aria-label="Share to WhatsApp"
+                >
+                    <WhatsAppIcon className="size-4" />
+                </a>
+                <button
+                    onClick={copyLink}
+                    className={`flex size-8 items-center justify-center rounded-full border transition-colors ${
+                        copied
+                            ? 'border-green-400 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                            : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:border-red-400 hover:text-red-600'
+                    }`}
+                    aria-label="Salin link"
+                    title="Salin link"
+                >
+                    {copied ? <CheckCheck className="size-4" /> : <Link2 className="size-4" />}
+                </button>
+            </div>
+        </>
     );
 }
 
@@ -210,48 +273,65 @@ export default function PublicShowNews({ article, related, others = [], ads = []
         body: '',
     });
 
-    const submitComment = (e: React.FormEvent) => {
+    const submitComment = useCallback((e: React.FormEvent) => {
         e.preventDefault();
         post(`/news/${article.slug}/comments`, {
             preserveScroll: true,
             onSuccess: () => reset('body'),
         });
-    };
+    }, [article.slug, post, reset]);
 
-    const deleteComment = (commentId: number) => {
-        router.delete(`/comments/${commentId}`, {
-            preserveScroll: true,
-        });
-    };
+    const deleteComment = useCallback((commentId: number) => {
+        router.delete(`/comments/${commentId}`, { preserveScroll: true });
+    }, []);
 
-    const handleCategoryChange = (cat: string) => {
+    const handleCategoryChange = useCallback((cat: string) => {
         setActiveCategory(cat);
         router.visit('/', { data: cat !== 'Home' ? { category: cat } : {} });
-    };
+    }, []);
 
-    const handleSearchSubmit = () => {
+    const handleSearchSubmit = useCallback(() => {
         if (searchQuery.trim()) {
             router.visit('/', { data: { search: searchQuery.trim() } });
         }
-    };
+    }, [searchQuery]);
 
-    const imgUrl = imageUrl(article.image);
-    const catColor = CATEGORY_COLORS[article.category] ?? 'bg-gray-500 text-white';
-    const catText = CATEGORY_TEXT[article.category] ?? 'text-gray-600';
+    const imgUrl = useMemo(() => imageUrl(article.image), [article.image]);
+    const catColor = useMemo(() => CATEGORY_COLORS[article.category] ?? 'bg-gray-500 text-white', [article.category]);
+    const catText  = useMemo(() => CATEGORY_TEXT[article.category]  ?? 'text-gray-600',           [article.category]);
 
-    const topAd = ads.find((ad) => ad.position === 'top' || ad.type === 'leaderboard');
-    const sidebarAds = ads.filter((ad) => ad.position === 'sidebar' || ad.type === 'rectangle');
-    const fallbackSidebarAds = sidebarAds.length > 0 ? sidebarAds : ads.filter((ad) => ad.id !== topAd?.id);
-    const contentAds = ads.filter((ad) => ad.position === 'middle' || ad.type === 'in-feed');
+    const topAd           = useMemo(() => ads.find((ad) => ad.position === 'top' || ad.type === 'leaderboard'), [ads]);
+    const sidebarAds      = useMemo(() => ads.filter((ad) => ad.position === 'sidebar' || ad.type === 'rectangle'), [ads]);
+    const fallbackSidebarAds = useMemo(() =>
+        sidebarAds.length > 0 ? sidebarAds : ads.filter((ad) => ad.id !== topAd?.id),
+    [sidebarAds, ads, topAd]);
+    const contentAds      = useMemo(() => ads.filter((ad) => ad.position === 'middle' || ad.type === 'in-feed'), [ads]);
 
     return (
         <>
             <Head title={`${article.title} – Baraya News`}>
                 <meta name="description" content={article.meta_description ?? article.excerpt ?? article.title} />
-                <meta property="og:title" content={article.title} />
-                <meta property="og:description" content={article.excerpt ?? ''} />
-                <meta property="og:image" content={imgUrl ?? ''} />
-                <meta property="og:type" content="article" />
+
+                {/* Open Graph */}
+                <meta property="og:type"        content="article" />
+                <meta property="og:site_name"   content="Baraya News" />
+                <meta property="og:title"       content={article.title} />
+                <meta property="og:description" content={article.meta_description ?? article.excerpt ?? ''} />
+                <meta property="og:url"         content={typeof window !== 'undefined' ? window.location.href : ''} />
+                {imgUrl && <meta property="og:image"       content={imgUrl} />}
+                {imgUrl && <meta property="og:image:width" content="1200" />}
+                {imgUrl && <meta property="og:image:height" content="630" />}
+                {imgUrl && <meta property="og:image:alt"   content={article.title} />}
+                {article.author && <meta property="article:author" content={article.author} />}
+                {article.published_at && <meta property="article:published_time" content={article.published_at} />}
+                {article.category && <meta property="article:section" content={article.category} />}
+
+                {/* Twitter Card */}
+                <meta name="twitter:card"        content="summary_large_image" />
+                <meta name="twitter:title"       content={article.title} />
+                <meta name="twitter:description" content={article.meta_description ?? article.excerpt ?? ''} />
+                {imgUrl && <meta name="twitter:image"     content={imgUrl} />}
+                {imgUrl && <meta name="twitter:image:alt" content={article.title} />}
             </Head>
 
             {/* Reading progress */}
@@ -601,7 +681,9 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                         </h3>
                                     </div>
                                     <div className="divide-y divide-gray-50 dark:divide-gray-800">
-                                        {related.map((art, idx) => (
+                                        {related.map((art) => {
+                                            const artImg = imageUrl(art.image);
+                                            return (
                                              <a
                                                 key={art.id}
                                                 href={`/news/${art.slug}`}
@@ -609,11 +691,12 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                             >
                                                 {/* Thumbnail */}
                                                 <div className="w-[72px] h-[54px] shrink-0 rounded-lg overflow-hidden">
-                                                    {imageUrl(art.image) ? (
+                                                    {artImg ? (
                                                         <img
-                                                            src={imageUrl(art.image)!}
+                                                            src={artImg}
                                                             alt={art.title}
                                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                            loading="lazy"
                                                         />
                                                     ) : (
                                                         <GradientPlaceholder category={art.category} className="w-full h-full" />
@@ -632,7 +715,8 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                                     </span>
                                                 </div>
                                             </a>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                     <div className="px-4 py-3 border-t border-gray-100 dark:border-gray-800">
                                         <button
@@ -657,7 +741,9 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                         </h3>
                                     </div>
                                     <div className="divide-y divide-gray-50 dark:divide-gray-800">
-                                        {others.map((art) => (
+                                        {others.map((art) => {
+                                            const artImg = imageUrl(art.image);
+                                            return (
                                             <a
                                                 key={art.id}
                                                 href={`/news/${art.slug}`}
@@ -665,11 +751,12 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                             >
                                                 {/* Thumbnail */}
                                                 <div className="w-[72px] h-[54px] shrink-0 rounded-lg overflow-hidden">
-                                                    {imageUrl(art.image) ? (
+                                                    {artImg ? (
                                                         <img
-                                                            src={imageUrl(art.image)!}
+                                                            src={artImg}
                                                             alt={art.title}
                                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                            loading="lazy"
                                                         />
                                                     ) : (
                                                         <GradientPlaceholder category={art.category} className="w-full h-full" />
@@ -677,7 +764,7 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                                 </div>
                                                 {/* Text */}
                                                 <div className="flex flex-col justify-center gap-1 min-w-0">
-                                                    <span className={`text-[9px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400`}>
+                                                    <span className="text-[9px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                                                         {art.category}
                                                     </span>
                                                     <h4 className="text-[11px] font-bold text-gray-800 dark:text-gray-200 group-hover:text-red-600 dark:group-hover:text-red-400 line-clamp-2 leading-snug transition-colors">
@@ -688,7 +775,8 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                                     </span>
                                                 </div>
                                             </a>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -719,7 +807,7 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                     </h3>
                                 </div>
                                 <div className="p-4 flex flex-wrap gap-1.5">
-                                    {['Nasional', 'Ekonomi', 'Olahraga', 'Teknologi', 'Hiburan', 'Kesehatan', 'Pendidikan', 'Politik', 'Lingkungan'].map((cat) => (
+                                    {['Kota Bogor', 'Jawa Barat', 'Nasional', 'Ekonomi', 'Olahraga', 'Teknologi', 'Hiburan', 'Kesehatan', 'Pendidikan', 'Politik', 'Lingkungan'].map((cat) => (
                                         <button
                                             key={cat}
                                             onClick={() => handleCategoryChange(cat)}

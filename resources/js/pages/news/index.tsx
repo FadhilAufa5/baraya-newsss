@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
+import { SearchableCategorySelect } from '@/components/ui/searchable-category-select';
 import {
     Dialog, DialogContent, DialogDescription, DialogFooter,
     DialogHeader, DialogTitle,
@@ -53,9 +54,8 @@ interface Props {
     news: PaginatedData;
     filters: { search?: string; category?: string; status?: string };
     categories: string[];
+    categoryCounts?: Record<string, number>;
 }
-
-
 
 const STATUS_CONFIG = {
     draft:     { label: 'Draft',  cls: 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
@@ -64,6 +64,7 @@ const STATUS_CONFIG = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
+    'Kota Bogor': 'bg-emerald-600',
     Nasional: 'bg-red-500', Internasional: 'bg-blue-600', Politik: 'bg-violet-600',
     Ekonomi: 'bg-emerald-600', Olahraga: 'bg-orange-500', Teknologi: 'bg-cyan-600',
     Hiburan: 'bg-pink-500', Kesehatan: 'bg-teal-600', Pendidikan: 'bg-indigo-600',
@@ -71,6 +72,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 const CATEGORY_TEXT: Record<string, string> = {
+    'Kota Bogor': 'text-emerald-600',
     Nasional: 'text-red-500', Internasional: 'text-blue-600', Politik: 'text-violet-600',
     Ekonomi: 'text-emerald-600', Olahraga: 'text-orange-500', Teknologi: 'text-cyan-600',
     Hiburan: 'text-pink-500', Kesehatan: 'text-teal-600', Pendidikan: 'text-indigo-600',
@@ -345,7 +347,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-export default function NewsIndex({ news, filters, categories }: Props) {
+export default function NewsIndex({ news, filters, categories, categoryCounts }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [category, setCategory] = useState(filters.category ?? 'all');
     const [status, setStatus] = useState(filters.status ?? 'all');
@@ -462,19 +464,24 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                         />
                     </div>
 
-                    {/* Category */}
-                    <Select value={category} onValueChange={(v) => { setCategory(v); applyFilter(search, v, status); }}>
-                        <SelectTrigger id="filter-category" className="h-10 w-full sm:w-44 rounded-xl border-border/60 gap-2">
-                            <Tag className="size-3.5 text-muted-foreground shrink-0" />
-                            <SelectValue placeholder="Semua Kategori" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Kategori</SelectItem>
-                            {categories.map((cat) => (
-                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    {/* Category Searchable Filter */}
+                    <div className="w-full sm:w-48">
+                        <SearchableCategorySelect
+                            id="filter-category"
+                            value={category}
+                            onValueChange={(v) => {
+                                setCategory(v);
+                                applyFilter(search, v, status);
+                            }}
+                            categories={categories}
+                            categoryCounts={categoryCounts}
+                            allowAll={true}
+                            allLabel="Semua Kategori"
+                            placeholder="Semua Kategori"
+                            searchPlaceholder="Cari kategori..."
+                            className="h-10 rounded-xl border-border/60"
+                        />
+                    </div>
 
                     {/* Status */}
                     <Select value={status} onValueChange={(v) => { setStatus(v); applyFilter(search, category, v); }}>

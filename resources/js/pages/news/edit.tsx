@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { SearchableCategorySelect } from '@/components/ui/searchable-category-select';
 import {
     Select,
     SelectContent,
@@ -67,6 +68,7 @@ interface Article {
 interface Props {
     article: Article;
     categories: string[];
+    categoryCounts?: Record<string, number>;
 }
 
 function formatDatetimeLocal(s: string | null): string {
@@ -76,7 +78,7 @@ function formatDatetimeLocal(s: string | null): string {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export default function EditNews({ article, categories }: Props) {
+export default function EditNews({ article, categories, categoryCounts }: Props) {
     const [tagInput, setTagInput] = useState('');
     const [imagePreview, setImagePreview] = useState<string | null>(
         imageUrl(article.image),
@@ -358,26 +360,16 @@ export default function EditNews({ article, categories }: Props) {
                                                 *
                                             </span>
                                         </Label>
-                                        <Select
+                                        <SearchableCategorySelect
+                                            id="category"
                                             value={data.category}
                                             onValueChange={(v) =>
                                                 setData('category', v)
                                             }
-                                        >
-                                            <SelectTrigger id="category">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {categories.map((c) => (
-                                                    <SelectItem
-                                                        key={c}
-                                                        value={c}
-                                                    >
-                                                        {c}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                            categories={categories}
+                                            categoryCounts={categoryCounts}
+                                            placeholder="Pilih kategori..."
+                                        />
                                         <InputError message={errors.category} />
                                     </div>
                                     <div className="grid gap-1.5">

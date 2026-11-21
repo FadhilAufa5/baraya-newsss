@@ -15,6 +15,7 @@ use Inertia\Inertia;
 class NewsController extends Controller
 {
     const CATEGORIES = [
+        'Kota Bogor',
         'Jawa Barat',
         'Nasional',
         'Internasional',
@@ -33,6 +34,44 @@ class NewsController extends Controller
         'Wisata',
         'Umum',
     ];
+
+    /**
+     * Dapatkan daftar kategori yang diurutkan berdasarkan frekuensi penggunaan (terbanyak di atas).
+     */
+    public static function getCategoriesSortedByUsage(): array
+    {
+        $counts = News::query()
+            ->selectRaw('category, count(*) as total')
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->groupBy('category')
+            ->pluck('total', 'category')
+            ->all();
+
+        $categories = self::CATEGORIES;
+
+        // Tambahkan kategori lain dari DB jika ada yang belum terdaftar di CATEGORIES
+        foreach (array_keys($counts) as $cat) {
+            $catTrimmed = trim((string) $cat);
+            if ($catTrimmed !== '' && !in_array($catTrimmed, $categories, true)) {
+                $categories[] = $catTrimmed;
+            }
+        }
+
+        $originalOrder = array_flip($categories);
+
+        // Sort: kategori yang paling sering digunakan (jumlah artikel terbanyak) di paling atas
+        usort($categories, function ($a, $b) use ($counts, $originalOrder) {
+            $countA = $counts[$a] ?? 0;
+            $countB = $counts[$b] ?? 0;
+            if ($countA !== $countB) {
+                return $countB <=> $countA; // Terbanyak di paling atas
+            }
+            return ($originalOrder[$a] ?? 999) <=> ($originalOrder[$b] ?? 999);
+        });
+
+        return $categories;
+    }
 
     public function __construct(
         private readonly NewsService $newsService,
@@ -128,7 +167,7 @@ class NewsController extends Controller
                 'date' => $request->input('date'),
                 'tag' => $request->input('tag'),
             ],
-            'categories' => self::CATEGORIES,
+            'categories' => self::getCategoriesSortedByUsage(),
             'categoryCounts' => $categoryCounts,
             'popularTags' => $allTags,
             'beritaTerpopuler' => $beritaTerpopuler,
@@ -162,10 +201,17 @@ class NewsController extends Controller
 
         $news = $query->paginate(12)->withQueryString();
 
+        $categoryCounts = News::selectRaw('category, count(*) as total')
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->pluck('total', 'category')
+            ->all();
+
         return Inertia::render('news/index', [
             'news' => $news,
             'filters' => $request->only(['search', 'category', 'status']),
-            'categories' => self::CATEGORIES,
+            'categories' => self::getCategoriesSortedByUsage(),
+            'categoryCounts' => $categoryCounts,
         ]);
     }
 
@@ -173,8 +219,15 @@ class NewsController extends Controller
     {
         Gate::authorize('create news');
 
+        $categoryCounts = News::selectRaw('category, count(*) as total')
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->pluck('total', 'category')
+            ->all();
+
         return Inertia::render('news/create', [
-            'categories' => self::CATEGORIES,
+            'categories' => self::getCategoriesSortedByUsage(),
+            'categoryCounts' => $categoryCounts,
         ]);
     }
 
@@ -222,12 +275,47 @@ class NewsController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        // ── Build Open Graph meta (server-side, for social media crawlers) ──
+        // Gunakan base URL dari request agar bekerja di ngrok / domain custom,
+        // bukan dari APP_URL yang mungkin masih 'localhost'.
+        $appName  = config('app.name', 'Baraya News');
+        $baseUrl  = rtrim(request()->getSchemeAndHttpHost(), '/');
+        $imageVal = $news->image;
+
+        if ($imageVal) {
+            if (str_starts_with($imageVal, 'http')) {
+                // Sudah absolute URL — pakai apa adanya
+                $ogImage = $imageVal;
+            } elseif (str_starts_with($imageVal, '/')) {
+                // Path absolut — tambahkan base URL request
+                $ogImage = $baseUrl . $imageVal;
+            } else {
+                // Path relatif storage (paling umum)
+                $ogImage = $baseUrl . '/storage/' . $imageVal;
+            }
+        } else {
+            $ogImage = $baseUrl . '/logoB.png';
+        }
+
+        $ogMeta = [
+            'title'        => $news->title,
+            'description'  => $news->meta_description ?? $news->excerpt ?? '',
+            'image'        => $ogImage,
+            'url'          => $baseUrl . '/news/' . $news->slug,
+            'type'         => 'article',
+            'site_name'    => $appName,
+            'author'       => $news->author ?? $news->user?->name ?? '',
+            'published_at' => $news->published_at?->toIso8601String() ?? '',
+            'category'     => $news->category ?? '',
+        ];
+
         return Inertia::render('news/public-show', [
-            'article' => $news->load(['user', 'comments.user']),
-            'related' => $related,
-            'others' => $others,
-            'ads' => $ads,
+            'article'           => $news->load(['user', 'comments.user']),
+            'related'           => $related,
+            'others'            => $others,
+            'ads'               => $ads,
             'canManageComments' => auth()->user()?->can('delete news') ?? false,
+            'og_meta'           => $ogMeta,
         ]);
     }
 
@@ -235,9 +323,16 @@ class NewsController extends Controller
     {
         Gate::authorize('edit news');
 
+        $categoryCounts = News::selectRaw('category, count(*) as total')
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->pluck('total', 'category')
+            ->all();
+
         return Inertia::render('news/edit', [
             'article' => $news,
-            'categories' => self::CATEGORIES,
+            'categories' => self::getCategoriesSortedByUsage(),
+            'categoryCounts' => $categoryCounts,
         ]);
     }
 

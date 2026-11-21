@@ -26,19 +26,20 @@ import { login, dashboard } from '@/routes';
 import { useAppearance } from '@/hooks/use-appearance';
 
 export const CATEGORIES = [
-    'Home', 'Jawa Barat', 'Nasional', 'Ekonomi', 'Olahraga',
-    'Teknologi', 'Lifestyle', 'Otomotif', 'Indeks'
+    'Home', 'Kota Bogor', 'Jawa Barat', 'Nasional', 'Olahraga','Politik', 'Ekonomi',
+    'Teknologi', 'Lifestyle', 'Indeks'
 ];
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
     'Home': Home,
+    'Kota Bogor': MapPin,
     'Jawa Barat': MapPin,
     'Nasional': Globe,
-    'Ekonomi': TrendingUp,
     'Olahraga': Trophy,
+    'Politik': Flame,
+    'Ekonomi': TrendingUp,
     'Teknologi': Cpu,
     'Lifestyle': Sparkles,
-    'Otomotif': Car,
     'Indeks': Layers,
 };
 
@@ -63,6 +64,7 @@ export function Header({
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+    const [categorySearch, setCategorySearch] = useState('');
 
     // Prevent body scroll when mobile menu is open
     useEffect(() => {
@@ -348,12 +350,36 @@ export function Header({
                             </Link>
 
                             {/* Categories List */}
-                            <div className="space-y-1">
-                                <div className="px-2 pb-1.5 text-[11px] font-black uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                                    Kategori Berita
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between px-2 pb-1 text-[11px] font-black uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                    <span>Kategori Berita</span>
                                 </div>
+
+                                {/* Category Search Input */}
+                                <div className="relative px-1">
+                                    <Search className="size-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                                    <input
+                                        type="text"
+                                        value={categorySearch}
+                                        onChange={(e) => setCategorySearch(e.target.value)}
+                                        placeholder="Cari kategori..."
+                                        className="w-full rounded-lg border border-gray-200 bg-gray-50 dark:bg-gray-900/60 dark:border-gray-800 py-1.5 pl-8 pr-3 text-xs text-gray-700 dark:text-gray-200 placeholder:text-gray-400 outline-none focus:border-red-500 transition-colors"
+                                    />
+                                    {categorySearch && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setCategorySearch('')}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                                        >
+                                            <X className="size-3" />
+                                        </button>
+                                    )}
+                                </div>
+
                                 <div className="space-y-0.5">
-                                    {CATEGORIES.map((cat) => {
+                                    {CATEGORIES.filter((cat) =>
+                                        cat.toLowerCase().includes(categorySearch.trim().toLowerCase())
+                                    ).map((cat) => {
                                         const Icon = CATEGORY_ICONS[cat] ?? Layers;
                                         const isActive = activeCategory === cat;
                                         return (
