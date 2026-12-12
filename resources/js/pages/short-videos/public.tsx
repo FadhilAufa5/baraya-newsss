@@ -5,6 +5,7 @@ import { VideoCard } from '@/components/short-videos/video-card';
 import { VideoModal } from '@/components/short-videos/video-modal';
 import { TrendingTicker } from '@/components/welcome/trending-ticker';
 import { Footer } from '@/components/welcome/footer';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 import {
     Video, Search, ChevronRight, X, TrendingUp,
     Flame, LayoutGrid, Film, Eye,
@@ -335,26 +336,15 @@ export default function PublicShortVideos({ videos, filters }: Props) {
 
                                     {/* Pagination */}
                                     {videos.last_page > 1 && (
-                                        <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
-                                            {videos.links.map((link, i) => {
-                                                if (!link.url) return null;
-                                                const label = link.label.replace('&laquo;', '‹').replace('&raquo;', '›');
-                                                return (
-                                                    <button
-                                                        key={i}
-                                                        onClick={() => link.url && router.get(link.url)}
-                                                        className={`min-w-[36px] rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
-                                                            link.active
-                                                                ? 'border-red-600 bg-red-600 text-white shadow-md shadow-red-600/25'
-                                                                : 'border-gray-200 dark:border-white/12 bg-white dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:border-red-400 dark:hover:border-red-600/50 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-600/10'
-                                                        }`}
-                                                        aria-label={`Halaman ${label}`}
-                                                    >
-                                                        {label}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
+                                        <PaginationNav
+                                            currentPage={videos.current_page}
+                                            lastPage={videos.last_page}
+                                            links={videos.links}
+                                            variant="portal"
+                                            preserveState={true}
+                                            preserveScroll={false}
+                                            className="pt-4"
+                                        />
                                     )}
                                 </>
                             )}

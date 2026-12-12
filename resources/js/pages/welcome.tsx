@@ -10,6 +10,7 @@ import { GradientPlaceholder } from '@/components/welcome/gradient-placeholder';
 import { imageUrl } from '@/lib/utils';
 import { VideoCard } from '@/components/short-videos/video-card';
 import { VideoModal } from '@/components/short-videos/video-modal';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -366,41 +367,21 @@ export default function Welcome({
 
                                         {/* Pagination */}
                                         {pagination && pagination.last_page > 1 && (
-                                            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-8 border-t border-gray-100 dark:border-gray-850">
-                                                {pagination.links.map((link, i) => {
-                                                    const cleanLabel = link.label
-                                                        .replace('&laquo; Previous', '‹ Sebelumnya')
-                                                        .replace('Next &raquo;', 'Berikutnya ›')
-                                                        .replace('&laquo;', '‹')
-                                                        .replace('&raquo;', '›');
-
-                                                    if (!link.url) {
-                                                        return (
-                                                            <span
-                                                                key={i}
-                                                                className="min-w-9 h-9 flex items-center justify-center px-3 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-600 cursor-not-allowed select-none bg-gray-50/50 dark:bg-gray-900/50"
-                                                            >
-                                                                {cleanLabel}
-                                                            </span>
-                                                        );
-                                                    }
-
-                                                    return (
-                                                        <button
-                                                            key={i}
-                                                            onClick={() => router.get(link.url!, {}, { preserveState: true, preserveScroll: false })}
-                                                            className={`min-w-9 h-9 flex items-center justify-center px-3 text-xs font-bold rounded-lg border transition-all ${
-                                                                link.active
-                                                                    ? 'border-red-600 bg-red-600 text-white shadow-sm shadow-red-600/30'
-                                                                    : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-gray-700 dark:text-gray-300 hover:border-red-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50/40 dark:hover:bg-red-950/20'
-                                                            }`}
-                                                            aria-label={`Halaman ${cleanLabel}`}
-                                                        >
-                                                            {cleanLabel}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
+                                            <PaginationNav
+                                                currentPage={pagination.current_page}
+                                                lastPage={pagination.last_page}
+                                                links={pagination.links}
+                                                variant="portal"
+                                                preserveState={true}
+                                                preserveScroll={false}
+                                                className="pt-8 border-t border-gray-100 dark:border-gray-850"
+                                                summary={
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                        Halaman <span className="font-bold text-gray-800 dark:text-gray-200">{pagination.current_page}</span> dari{' '}
+                                                        <span className="font-bold text-gray-800 dark:text-gray-200">{pagination.last_page}</span>
+                                                    </p>
+                                                }
+                                            />
                                         )}
                                     </>
                                 ) : (

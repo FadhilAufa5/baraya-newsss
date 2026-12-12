@@ -15,6 +15,8 @@ use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\CompanyPageController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\GmailMessageController;
+use App\Http\Controllers\GmailOAuthController;
 use Illuminate\Support\Facades\Route;
 
 // ── Public routes ─────────────────────────────────────────────────────────────
@@ -103,6 +105,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('email/{email}', [EmailController::class, 'destroy'])->name('email.destroy');
     Route::delete('email/{id}/force', [EmailController::class, 'forceDelete'])->name('email.force-delete');
     Route::post('email/{id}/restore', [EmailController::class, 'restore'])->name('email.restore');
+
+    // Gmail API Integration (Shared Central Mailbox)
+    Route::get('gmail/connect', [GmailOAuthController::class, 'connect'])
+        ->middleware('can:manage gmail')
+        ->name('gmail.connect');
+    Route::get('gmail/status', [GmailOAuthController::class, 'status'])
+        ->middleware('can:view email')
+        ->name('gmail.status');
+    Route::get('gmail/messages', [GmailMessageController::class, 'index'])
+        ->middleware('can:view email')
+        ->name('gmail.messages.index');
+    Route::get('gmail/messages/{id}', [GmailMessageController::class, 'show'])
+        ->middleware('can:view email')
+        ->name('gmail.messages.show');
+    Route::get('gmail/messages/{id}/attachments/{attachmentId}', [GmailMessageController::class, 'attachment'])
+        ->middleware('can:view email')
+        ->name('gmail.messages.attachment');
 });
 
 // ── Public news show — MUST be declared AFTER the auth group so that
@@ -112,7 +131,8 @@ Route::get('news/{news}', [NewsController::class, 'show'])->name('news.show');
 // User public profile
 Route::get('profile/{userId}', [UserProfileController::class, 'show'])->name('profile.show');
 
-// Socialite OAuth routes
+// Socialite & Gmail OAuth routes
+Route::get('auth/google/callback', [GmailOAuthController::class, 'callback'])->name('google.callback');
 Route::get('auth/{provider}/redirect', [OAuthController::class, 'redirect'])->name('oauth.redirect');
 Route::get('auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
 

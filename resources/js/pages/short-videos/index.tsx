@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface ShortVideo {
@@ -353,6 +354,22 @@ export default function ShortVideoIndex({ shortVideos, filters }: Props) {
                             );
                         })}
                     </div>
+                )}
+
+                {shortVideos.last_page > 1 && (
+                    <PaginationNav
+                        currentPage={shortVideos.current_page}
+                        lastPage={shortVideos.last_page}
+                        links={shortVideos.links}
+                        variant="admin"
+                        className="border-t pt-5"
+                        summary={
+                            <p className="text-sm text-muted-foreground">
+                                Halaman <span className="font-semibold text-foreground">{shortVideos.current_page}</span> dari{' '}
+                                <span className="font-semibold text-foreground">{shortVideos.last_page}</span>
+                            </p>
+                        }
+                    />
                 )}
             </div>
         </>

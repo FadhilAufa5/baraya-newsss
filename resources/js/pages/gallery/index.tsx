@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import {
     Images, Download, Image as ImageIcon, Film, Search, X, FileX,
-    ChevronLeft, ChevronRight, Trash2,
+    Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ import {
     DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { imageUrl } from '@/lib/utils';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 
 interface MediaItem {
     id: string;
@@ -273,49 +274,28 @@ export default function GalleryIndex({ media, type }: Props) {
                 )}
 
                 {media.last_page > 1 && (
-                    <div className="flex items-center justify-between border-t pt-5">
-                        <p className="text-sm text-muted-foreground">
-                            Menampilkan{' '}
-                            <span className="font-semibold text-foreground">{media.from}</span>
-                            {' – '}
-                            <span className="font-semibold text-foreground">{media.to}</span>
-                            {' dari '}
-                            <span className="font-semibold text-foreground">{media.total}</span>
-                        </p>
-                        <div className="flex items-center gap-1">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="size-8 p-0 rounded-lg"
-                                disabled={media.current_page === 1}
-                                onClick={() =>
-                                    router.get('/gallery', {
-                                        type: activeTab === 'all' ? undefined : activeTab,
-                                        page: media.current_page - 1,
-                                    })
-                                }
-                            >
-                                <ChevronLeft className="size-4" />
-                            </Button>
-                            <span className="text-sm text-muted-foreground px-3">
-                                Hal. {media.current_page} / {media.last_page}
-                            </span>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="size-8 p-0 rounded-lg"
-                                disabled={media.current_page === media.last_page}
-                                onClick={() =>
-                                    router.get('/gallery', {
-                                        type: activeTab === 'all' ? undefined : activeTab,
-                                        page: media.current_page + 1,
-                                    })
-                                }
-                            >
-                                <ChevronRight className="size-4" />
-                            </Button>
-                        </div>
-                    </div>
+                    <PaginationNav
+                        currentPage={media.current_page}
+                        lastPage={media.last_page}
+                        onPageChange={(page) =>
+                            router.get('/gallery', {
+                                type: activeTab === 'all' ? undefined : activeTab,
+                                page,
+                            })
+                        }
+                        variant="admin"
+                        className="border-t pt-5"
+                        summary={
+                            <p className="text-sm text-muted-foreground">
+                                Menampilkan{' '}
+                                <span className="font-semibold text-foreground">{media.from}</span>
+                                {' – '}
+                                <span className="font-semibold text-foreground">{media.to}</span>
+                                {' dari '}
+                                <span className="font-semibold text-foreground">{media.total}</span>
+                            </p>
+                        }
+                    />
                 )}
             </div>
 

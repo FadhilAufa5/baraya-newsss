@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import {
     Search, X, Filter, Plus, Clock, Eye, Star,
-    ChevronLeft, ChevronRight, FileX, Tag, Edit2, Trash2,
+    FileX, Tag, Edit2, Trash2,
     Newspaper, TrendingUp, CalendarDays,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import {
     DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { imageUrl } from '@/lib/utils';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -82,22 +83,6 @@ const CATEGORY_TEXT: Record<string, string> = {
 function formatDate(s: string | null) {
     if (!s) return '—';
     return new Date(s).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function getPageNumbers(current: number, total: number): (number | '...')[] {
-    if (total <= 7) {
-        return Array.from({ length: total }, (_, i) => i + 1);
-    }
-
-    if (current <= 4) {
-        return [1, 2, 3, 4, 5, '...', total];
-    }
-
-    if (current >= total - 3) {
-        return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
-    }
-
-    return [1, '...', current - 1, current, current + 1, '...', total];
 }
 
 // ─── Delete Confirm Dialog ─────────────────────────────────────────────────────
@@ -606,62 +591,21 @@ export default function NewsIndex({ news, filters, categories, categoryCounts }:
 
                 {/* ── Pagination ───────────────────────────────────────── */}
                 {news.last_page > 1 && (
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-5 mt-2">
-                        <p className="text-sm text-muted-foreground">
-                            Halaman <span className="font-semibold text-foreground">{news.current_page}</span>{' '}
-                            dari{' '}
-                            <span className="font-semibold text-foreground">{news.last_page}</span>
-                        </p>
-                        <div className="flex flex-wrap items-center justify-center gap-1">
-                            <Button
-                                id="btn-prev"
-                                variant="outline"
-                                size="sm"
-                                className="size-8 p-0 rounded-lg"
-                                disabled={news.current_page <= 1}
-                                onClick={() => goToPage(news.current_page - 1)}
-                                aria-label="Halaman sebelumnya"
-                            >
-                                <ChevronLeft className="size-4" />
-                            </Button>
-                            {getPageNumbers(news.current_page, news.last_page).map((item, idx) =>
-                                item === '...' ? (
-                                    <span
-                                        key={`ellipsis-${idx}`}
-                                        className="flex size-8 items-center justify-center text-xs font-semibold text-muted-foreground select-none"
-                                    >
-                                        …
-                                    </span>
-                                ) : (
-                                    <Button
-                                        key={`page-${item}`}
-                                        id={`btn-page-${item}`}
-                                        variant={item === news.current_page ? 'default' : 'outline'}
-                                        size="sm"
-                                        className={`min-w-8 h-8 px-2.5 rounded-lg text-xs font-medium transition-all ${
-                                            item === news.current_page
-                                                ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-xs'
-                                                : 'hover:border-red-400 hover:text-red-600 dark:hover:text-red-400'
-                                        }`}
-                                        onClick={() => goToPage(item)}
-                                    >
-                                        {item}
-                                    </Button>
-                                )
-                            )}
-                            <Button
-                                id="btn-next"
-                                variant="outline"
-                                size="sm"
-                                className="size-8 p-0 rounded-lg"
-                                disabled={news.current_page >= news.last_page}
-                                onClick={() => goToPage(news.current_page + 1)}
-                                aria-label="Halaman berikutnya"
-                            >
-                                <ChevronRight className="size-4" />
-                            </Button>
-                        </div>
-                    </div>
+                    <PaginationNav
+                        currentPage={news.current_page}
+                        lastPage={news.last_page}
+                        links={news.links}
+                        onPageChange={goToPage}
+                        variant="admin"
+                        className="border-t pt-5 mt-2"
+                        summary={
+                            <p className="text-sm text-muted-foreground">
+                                Halaman <span className="font-semibold text-foreground">{news.current_page}</span>{' '}
+                                dari{' '}
+                                <span className="font-semibold text-foreground">{news.last_page}</span>
+                            </p>
+                        }
+                    />
                 )}
 
             </div>

@@ -1,8 +1,6 @@
 import { Head, Link, router, usePage, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
-    ChevronLeft,
-    ChevronRight,
     Eye,
     EyeOff,
     MoreHorizontal,
@@ -20,6 +18,7 @@ import {
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 
 const ROLE_DESC: Record<string, string> = {
     'Super Admin': 'Akses penuh ke seluruh sistem.',
@@ -341,21 +340,19 @@ export default function UsersIndex({ users, roles, filters, flash }: PageProps) 
 
                         {/* Pagination */}
                         {users.last_page > 1 && (
-                            <div className="flex items-center justify-between border-t px-4 py-3">
-                                <p className="text-xs text-muted-foreground">
-                                    Halaman {users.current_page} dari {users.last_page}
-                                </p>
-                                <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="sm" disabled={users.current_page === 1}
-                                        onClick={() => router.get('/users', { ...filters, page: users.current_page - 1 })}>
-                                        <ChevronLeft className="size-4" />
-                                    </Button>
-                                    <Button variant="outline" size="sm" disabled={users.current_page === users.last_page}
-                                        onClick={() => router.get('/users', { ...filters, page: users.current_page + 1 })}>
-                                        <ChevronRight className="size-4" />
-                                    </Button>
-                                </div>
-                            </div>
+                            <PaginationNav
+                                currentPage={users.current_page}
+                                lastPage={users.last_page}
+                                links={users.links}
+                                onPageChange={(page) => router.get('/users', { ...filters, page }, { preserveState: true })}
+                                variant="admin"
+                                className="border-t px-4 py-3"
+                                summary={
+                                    <p className="text-xs text-muted-foreground">
+                                        Halaman {users.current_page} dari {users.last_page}
+                                    </p>
+                                }
+                            />
                         )}
                     </CardContent>
                 </Card>

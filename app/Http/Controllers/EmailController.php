@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Email;
-use App\Models\User;
+use App\Models\GmailSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -13,6 +14,8 @@ class EmailController extends Controller
 {
     public function index(Request $request): Response
     {
+        Gate::authorize('view email');
+
         $folder = $request->query('folder', 'inbox');
         $search = $request->query('search', '');
         $userId = Auth::id();
@@ -65,19 +68,31 @@ class EmailController extends Controller
             'unread'  => Email::where('user_id', $userId)->where('folder', 'inbox')->where('is_read', false)->count(),
         ];
 
-        $users = User::select('id', 'name', 'email')->orderBy('name')->get();
+        $centralEmail = GmailSetting::centralEmail();
+        $gmailSetting = GmailSetting::current();
 
         return Inertia::render('mail/index', [
-            'emails'  => $emails,
-            'counts'  => $counts,
-            'folder'  => $folder,
-            'filters' => ['search' => $search, 'folder' => $folder],
-            'users'   => $users,
+            'emails'       => $emails,
+            'counts'       => $counts,
+            'folder'       => $folder,
+            'filters'      => ['search' => $search, 'folder' => $folder],
+            'users'        => [],
+            'gmailStatus'  => [
+                'connected'        => $gmailSetting !== null && !empty($gmailSetting->token['access_token']),
+                'email'            => $gmailSetting?->email ?? $centralEmail,
+                'central_email'    => $centralEmail,
+                'connected_at'     => $gmailSetting?->connected_at?->toIso8601String(),
+                'can_manage_gmail' => $request->user()?->can('manage gmail') ?? false,
+            ],
+            'oauthError'   => $request->session()->get('error'),
+            'oauthSuccess' => $request->session()->get('success'),
         ]);
     }
 
     public function store(Request $request)
     {
+        Gate::authorize('view email');
+
         $request->validate([
             'to_email' => 'required|email',
             'to_name'  => 'nullable|string|max:255',
@@ -108,32 +123,45 @@ class EmailController extends Controller
 
     public function markRead(Request $request, Email $email)
     {
+        Gate::authorize('view email');
+        abort_unless((int) $email->user_id === (int) Auth::id(), 403);
+
         $email->update(['is_read' => true]);
         return back();
     }
 
     public function toggleStar(Request $request, Email $email)
     {
+        Gate::authorize('view email');
+        abort_unless((int) $email->user_id === (int) Auth::id(), 403);
+
         $email->update(['is_starred' => !$email->is_starred]);
         return back();
     }
 
     public function destroy(Email $email)
     {
+        Gate::authorize('view email');
+        abort_unless((int) $email->user_id === (int) Auth::id(), 403);
+
         $email->delete(); // soft delete → trash
         return back()->with('success', 'Email dipindahkan ke Sampah.');
     }
 
     public function forceDelete(Request $request, $id)
     {
-        $email = Email::onlyTrashed()->findOrFail($id);
+        Gate::authorize('view email');
+
+        $email = Email::onlyTrashed()->where('user_id', Auth::id())->findOrFail($id);
         $email->forceDelete();
         return back()->with('success', 'Email dihapus permanen.');
     }
 
     public function restore($id)
     {
-        $email = Email::onlyTrashed()->findOrFail($id);
+        Gate::authorize('view email');
+
+        $email = Email::onlyTrashed()->where('user_id', Auth::id())->findOrFail($id);
         $email->restore();
         $email->update(['folder' => 'inbox']);
         return back()->with('success', 'Email dipulihkan.');

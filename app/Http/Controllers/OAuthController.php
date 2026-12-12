@@ -23,6 +23,10 @@ class OAuthController extends Controller
             abort(404);
         }
 
+        if ($provider === 'google') {
+            session()->forget(['gmail_oauth_state', 'gmail_oauth_user_id']);
+        }
+
         return Socialite::driver($provider)->redirect();
     }
 

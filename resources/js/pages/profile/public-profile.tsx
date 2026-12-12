@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { Header } from '@/components/welcome/header';
 import { Footer } from '@/components/welcome/footer';
 import { GradientPlaceholder } from '@/components/welcome/gradient-placeholder';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 import { imageUrl } from '@/lib/utils';
 import {
     Calendar, Clock, Eye, Globe, ChevronRight,
@@ -309,27 +310,15 @@ export default function PublicProfile({ profileUser, articles }: Props) {
 
                         {/* Pagination */}
                         {articles.last_page > 1 && (
-                            <div className="mt-8 flex items-center justify-center gap-2">
-                                {articles.links.map((link, idx) => {
-                                    const label = link.label.replace('&laquo;', '‹').replace('&raquo;', '›');
-                                    return (
-                                        <button
-                                            key={idx}
-                                            onClick={() => link.url && router.visit(link.url)}
-                                            disabled={!link.url}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                                                link.active
-                                                    ? 'bg-red-600 text-white'
-                                                    : link.url
-                                                        ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-                                                        : 'bg-gray-50 dark:bg-gray-900 text-gray-300 dark:text-gray-600 cursor-not-allowed'
-                                            }`}
-                                        >
-                                            {label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                            <PaginationNav
+                                currentPage={articles.current_page}
+                                lastPage={articles.last_page}
+                                links={articles.links}
+                                variant="portal"
+                                preserveState={true}
+                                preserveScroll={false}
+                                className="mt-8"
+                            />
                         )}
                     </div>
                 </div>

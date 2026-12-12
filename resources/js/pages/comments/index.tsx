@@ -25,6 +25,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { PaginationNav } from '@/components/ui/pagination-nav';
 import {
     Table,
     TableBody,
@@ -537,34 +538,23 @@ export default function CommentsIndex({ comments, filters, stats }: Props) {
 
                 {/* ── Pagination ────────────────────────────────────────── */}
                 {comments.last_page > 1 && (
-                    <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-                        <p className="text-sm text-muted-foreground">
-                            Menampilkan{' '}
-                            <span className="font-medium text-foreground">
-                                {(comments.current_page - 1) * comments.per_page + 1}–
-                                {Math.min(comments.current_page * comments.per_page, comments.total)}
-                            </span>{' '}
-                            dari <span className="font-medium text-foreground">{comments.total}</span>{' '}
-                            komentar
-                        </p>
-                        <div className="flex items-center gap-1">
-                            {comments.links.map((link, i) => {
-                                const label = link.label.replace('&laquo;', '‹').replace('&raquo;', '›');
-                                return (
-                                    <Button
-                                        key={i}
-                                        variant={link.active ? 'default' : 'outline'}
-                                        size="sm"
-                                        disabled={!link.url}
-                                        onClick={() => link.url && router.get(link.url)}
-                                        className="min-w-9 rounded-lg px-2 text-xs"
-                                    >
-                                        {label}
-                                    </Button>
-                                );
-                            })}
-                        </div>
-                    </div>
+                    <PaginationNav
+                        currentPage={comments.current_page}
+                        lastPage={comments.last_page}
+                        links={comments.links}
+                        variant="admin"
+                        summary={
+                            <p className="text-sm text-muted-foreground">
+                                Menampilkan{' '}
+                                <span className="font-medium text-foreground">
+                                    {(comments.current_page - 1) * comments.per_page + 1}–
+                                    {Math.min(comments.current_page * comments.per_page, comments.total)}
+                                </span>{' '}
+                                dari <span className="font-medium text-foreground">{comments.total}</span>{' '}
+                                komentar
+                            </p>
+                        }
+                    />
                 )}
             </div>
         </>

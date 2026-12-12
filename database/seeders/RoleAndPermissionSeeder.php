@@ -26,6 +26,8 @@ class RoleAndPermissionSeeder extends Seeder
             'manage short videos',
             'manage iklan',
             'manage comments',
+            'view email',
+            'manage gmail',
             'access dashboard',
         ];
 
@@ -46,6 +48,7 @@ class RoleAndPermissionSeeder extends Seeder
             'view news',
             'manage short videos',
             'manage comments',
+            'view email',
             'access dashboard',
         ]);
 
@@ -55,6 +58,7 @@ class RoleAndPermissionSeeder extends Seeder
             'edit news',
             'view news',
             'manage short videos',
+            'view email',
             'access dashboard',
         ]);
 
