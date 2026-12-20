@@ -18,6 +18,11 @@ class SocialAccount extends Model
         'refresh_token',
     ];
 
+    protected $hidden = [
+        'token',
+        'refresh_token',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

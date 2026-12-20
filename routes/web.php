@@ -47,11 +47,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('news/{news}/edit', [NewsController::class, 'edit'])->name('news.edit');
     Route::put('news/{news}', [NewsController::class, 'update'])->name('news.update');
     Route::delete('news/{news}', [NewsController::class, 'destroy'])->name('news.destroy');
-    Route::post('news/{news}/comments', [CommentController::class, 'store'])->name('news.comments.store');
 
-    // Comments
+    // Comments (admin management)
     Route::get('comments', [CommentController::class, 'index'])->name('comments.index');
-    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
     Route::post('comments/bulk-destroy', [CommentController::class, 'bulkDestroy'])->name('comments.bulk-destroy');
 
     // Short Videos
@@ -59,7 +57,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('short-videos/create', [ShortVideoController::class, 'create'])->name('short-videos.create');
     Route::post('short-videos', [ShortVideoController::class, 'store'])->name('short-videos.store');
     Route::delete('short-videos/{shortVideo}', [ShortVideoController::class, 'destroy'])->name('short-videos.destroy');
-    Route::post('short-videos/{shortVideo}/comments', [CommentController::class, 'storeShortVideo'])->name('short-videos.comments.store');
 
     // Short Video views
     Route::post('short-videos/{shortVideo}/views', [ShortVideoController::class, 'incrementViews'])->name('short-videos.views');
@@ -87,10 +84,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('api/like/{type}/{id}', [SocialActionController::class, 'toggleLike'])->name('social.like');
     Route::post('api/bookmark/{newsId}', [SocialActionController::class, 'toggleBookmark'])->name('social.bookmark');
     Route::post('api/follow/{authorId}', [SocialActionController::class, 'toggleFollow'])->name('social.follow');
-
-    // Comment actions (replies, reporting)
-    Route::post('api/comments/{commentId}/reply', [CommentActionController::class, 'reply'])->name('comments.reply');
-    Route::post('api/comments/{commentId}/report', [CommentActionController::class, 'report'])->name('comments.report');
 
     // User profile edits & uploiklan
     Route::patch('settings/profile/extra', [UserProfileController::class, 'update'])->name('profile.extra.update');
@@ -122,6 +115,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('gmail/messages/{id}/attachments/{attachmentId}', [GmailMessageController::class, 'attachment'])
         ->middleware('can:view email')
         ->name('gmail.messages.attachment');
+});
+
+// Authenticated reader interaction routes (do not require email verification redirect)
+Route::middleware(['auth'])->group(function () {
+    Route::post('news/{news}/comments', [CommentController::class, 'store'])->name('news.comments.store');
+    Route::post('short-videos/{shortVideo}/comments', [CommentController::class, 'storeShortVideo'])->name('short-videos.comments.store');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::post('api/comments/{commentId}/reply', [CommentActionController::class, 'reply'])->name('comments.reply');
+    Route::post('api/comments/{commentId}/report', [CommentActionController::class, 'report'])->name('comments.report');
 });
 
 // ── Public news show — MUST be declared AFTER the auth group so that

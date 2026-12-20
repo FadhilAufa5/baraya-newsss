@@ -44,6 +44,9 @@ class CommentController extends Controller
 
     public function store(Request $request, News $news): RedirectResponse
     {
+        $body = trim((string) $request->input('body', ''));
+        $request->merge(['body' => $body]);
+
         $validated = $request->validate([
             'body' => ['required', 'string', 'min:3', 'max:1000'],
         ], [
@@ -51,6 +54,8 @@ class CommentController extends Controller
             'body.min'      => 'Komentar minimal 3 karakter.',
             'body.max'      => 'Komentar maksimal 1000 karakter.',
         ]);
+
+        abort_unless($request->user() !== null, 401);
 
         $news->comments()->create([
             'user_id' => $request->user()->id,
@@ -64,6 +69,9 @@ class CommentController extends Controller
 
     public function storeShortVideo(Request $request, ShortVideo $shortVideo): RedirectResponse
     {
+        $body = trim((string) $request->input('body', ''));
+        $request->merge(['body' => $body]);
+
         $validated = $request->validate([
             'body' => ['required', 'string', 'min:3', 'max:1000'],
         ], [
@@ -71,6 +79,8 @@ class CommentController extends Controller
             'body.min'      => 'Komentar minimal 3 karakter.',
             'body.max'      => 'Komentar maksimal 1000 karakter.',
         ]);
+
+        abort_unless($request->user() !== null, 401);
 
         $shortVideo->comments()->create([
             'user_id' => $request->user()->id,

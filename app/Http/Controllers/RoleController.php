@@ -42,12 +42,12 @@ class RoleController extends Controller
         Gate::authorize('manage roles');
 
         $request->validate([
-            'name'          => ['required', 'string', 'max:255', 'unique:roles,name'],
-            'permissions'   => ['nullable', 'array'],
+            'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
+            'permissions' => ['nullable', 'array'],
             'permissions.*' => ['exists:permissions,name'],
         ], [
             'name.required' => 'Nama role wajib diisi.',
-            'name.unique'   => 'Nama role sudah ada.',
+            'name.unique' => 'Nama role sudah ada.',
         ]);
 
         $role = Role::create(['name' => $request->name]);
@@ -68,7 +68,7 @@ class RoleController extends Controller
         $permissions = Permission::orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('roles/edit', [
-            'role'        => array_merge($role->toArray(), [
+            'role' => array_merge($role->toArray(), [
                 'permissions' => $role->permissions->pluck('name')->toArray(),
             ]),
             'permissions' => $permissions,
@@ -80,8 +80,8 @@ class RoleController extends Controller
         Gate::authorize('manage roles');
 
         $request->validate([
-            'name'          => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('roles', 'name')->ignore($role->id)],
-            'permissions'   => ['nullable', 'array'],
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('roles', 'name')->ignore($role->id)],
+            'permissions' => ['nullable', 'array'],
             'permissions.*' => ['exists:permissions,name'],
         ]);
 

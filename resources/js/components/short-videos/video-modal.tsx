@@ -233,7 +233,7 @@ export function VideoModal({ video, videos, onClose, onPrev, onNext, auth }: Vid
                 <form onSubmit={submitComment} className="space-y-3">
                     <div className="flex gap-3">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-white font-black text-xs">
-                            {auth.user.name.slice(0, 2).toUpperCase()}
+                            {(auth.user.name || 'U').slice(0, 2).toUpperCase()}
                         </div>
                         <div className="flex-1">
                             <textarea
@@ -266,11 +266,11 @@ export function VideoModal({ video, videos, onClose, onPrev, onNext, auth }: Vid
                         Silakan masuk untuk mengirim komentar.
                     </p>
                     <a
-                        href="/auth/google/redirect"
+                        href={`/auth/google/redirect?redirect_to=${encodeURIComponent('/videos')}`}
                         className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                     >
                         <User className="size-3.5" />
-                        Masuk
+                        Masuk dengan Google
                     </a>
                 </div>
             )}
@@ -606,7 +606,7 @@ export function VideoModal({ video, videos, onClose, onPrev, onNext, auth }: Vid
                         {auth?.user ? (
                             <form onSubmit={submitComment} className="flex items-center gap-3">
                                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-white font-black text-xs">
-                                    {auth.user.name.slice(0, 2).toUpperCase()}
+                                    {(auth.user.name || 'U').slice(0, 2).toUpperCase()}
                                 </div>
                                 <div className="relative flex-1">
                                     <input
@@ -628,11 +628,11 @@ export function VideoModal({ video, videos, onClose, onPrev, onNext, auth }: Vid
                             </form>
                         ) : (
                             <a
-                                href="/auth/google/redirect"
+                                href={`/auth/google/redirect?redirect_to=${encodeURIComponent('/videos')}`}
                                 className="flex items-center justify-center gap-2 w-full rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                             >
                                 <User className="size-4" />
-                                Masuk untuk berkomentar
+                                Masuk dengan Google untuk berkomentar
                             </a>
                         )}
                     </div>

@@ -37,7 +37,7 @@ class CommentActionController extends Controller
         $reply->load('user');
 
         // Notify parent comment author if it's not the same person
-        if ($parentComment->user_id !== $user->id) {
+        if ($parentComment->user_id !== $user->id && $parentComment->user) {
             try {
                 $parentComment->user->notify(new NewCommentReplyNotification($user, $reply, $parentComment->news));
             } catch (\Exception $e) {
