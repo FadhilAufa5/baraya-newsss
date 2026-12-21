@@ -37,6 +37,7 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'newsletter_unsubscribed_at' => 'datetime',
         ];
     }
 
@@ -87,5 +88,17 @@ class User extends Authenticatable implements PasskeyUser
     {
         if (!$user) return false;
         return $this->following()->where('following_id', $user->id)->exists();
+    }
+
+    /**
+     * Scope users who hold the Subscriber role and have not unsubscribed.
+     */
+    public function scopeActiveNewsletterSubscribers($query)
+    {
+        return $query
+            ->whereNull('newsletter_unsubscribed_at')
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', ['subscriber']));
     }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Clock, Eye, Share2 } from 'lucide-react';
+import { Check, Clock, Share2 } from 'lucide-react';
 import { CategoryBadge } from '@/components/welcome/category-badge';
 import { GradientPlaceholder } from '@/components/welcome/gradient-placeholder';
 import { imageUrl } from '@/lib/utils';
@@ -71,13 +71,6 @@ export function NewsCard({
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <span className="flex items-center gap-1 text-xs">
-                                <Eye className="size-3.5 text-gray-400" />
-                                {article.views.toLocaleString('id-ID')}
-                            </span>
-                            {article.reading_time > 0 && (
-                                <span>{article.reading_time} mnt baca</span>
-                            )}
                             <button
                                 onClick={() => onShare(article.slug, article.id)}
                                 className="hover:text-red-600 p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
@@ -122,11 +115,6 @@ export function NewsCard({
                     <div className="absolute top-2.5 left-2.5 z-10">
                         <CategoryBadge category={article.category} size="xs" />
                     </div>
-                    {article.reading_time > 0 && (
-                        <div className="absolute top-2.5 right-2.5 z-10 rounded-full bg-black/60 backdrop-blur-xs px-2 py-0.5 text-[9px] font-medium text-white">
-                            {article.reading_time} mnt baca
-                        </div>
-                    )}
                 </a>
 
                 {/* Content Info */}
@@ -155,12 +143,7 @@ export function NewsCard({
                     </span>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                    <span className="flex items-center gap-1 text-[10px]">
-                        <Eye className="size-3 text-gray-400" />
-                        {article.views.toLocaleString('id-ID')}
-                    </span>
-                    <button
+                <div className="flex items-center gap-2 shrink-0">                    <button
                         onClick={() => onShare(article.slug, article.id)}
                         className="hover:text-red-600 p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
                         title="Salin Tautan Berita"

@@ -285,14 +285,14 @@ export default function ShowNews({ article, canManageComments }: Props) {
                                 {formatDate(article.published_at)}
                             </span>
                         )}
-                        <span className="flex items-center gap-1.5">
+                        {/* <span className="flex items-center gap-1.5">
                             <Clock className="size-4" />
                             {article.reading_time} menit membaca
                         </span>
                         <span className="flex items-center gap-1.5">
                             <Eye className="size-4" />
                             {article.views.toLocaleString('id-ID')} kali dibaca
-                        </span>
+                        </span> */}
                     </div>
 
                     <Separator className="my-5" />

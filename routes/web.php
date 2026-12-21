@@ -17,6 +17,7 @@ use App\Http\Controllers\EmailController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GmailMessageController;
 use App\Http\Controllers\GmailOAuthController;
+use App\Http\Controllers\NewsletterController;
 use Illuminate\Support\Facades\Route;
 
 // ── Public routes ─────────────────────────────────────────────────────────────
@@ -137,5 +138,10 @@ Route::get('profile/{userId}', [UserProfileController::class, 'show'])->name('pr
 Route::get('auth/google/callback', [GmailOAuthController::class, 'callback'])->name('google.callback');
 Route::get('auth/{provider}/redirect', [OAuthController::class, 'redirect'])->name('oauth.redirect');
 Route::get('auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
+
+// Weekly Newsletter unsubscribe (signed URL)
+Route::get('newsletter/unsubscribe/{user}', [NewsletterController::class, 'unsubscribe'])
+    ->middleware('signed')
+    ->name('newsletter.unsubscribe');
 
 require __DIR__ . '/settings.php';

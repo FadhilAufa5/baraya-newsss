@@ -347,18 +347,6 @@ export default function Welcome({
                                                             <span>{article.author}</span>
                                                             <span>•</span>
                                                             <span>{article.published_at}</span>
-                                                            {article.views !== undefined && (
-                                                                <>
-                                                                    <span>•</span>
-                                                                    <span>{article.views.toLocaleString('id-ID')} views</span>
-                                                                </>
-                                                            )}
-                                                            {article.reading_time !== undefined && (
-                                                                <>
-                                                                    <span>•</span>
-                                                                    <span>{article.reading_time} mnt baca</span>
-                                                                </>
-                                                            )}
                                                         </div>
                                                     </div>
                                                 </article>

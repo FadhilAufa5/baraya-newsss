@@ -6,7 +6,7 @@ import { AdBanner } from '@/components/welcome/ad-banner';
 import { GradientPlaceholder } from '@/components/welcome/gradient-placeholder';
 import { imageUrl } from '@/lib/utils';
 import {
-    Clock, Calendar, Tag, ChevronRight, ArrowLeft,
+    Calendar, Tag, ChevronRight, ArrowLeft,
     Share2, Facebook, Link2, CheckCheck, Flame,
     MessageSquare, Send, Trash2,
 } from 'lucide-react';
@@ -433,14 +433,6 @@ export default function PublicShowNews({ article, related, others = [], ads = []
                                                     {formatDate(article.published_at)}
                                                 </span>
                                             )}
-                                            <span className="flex items-center gap-1">
-                                                <Clock className="size-3" />
-                                                {article.reading_time} menit baca
-                                            </span>
-                                            {/* <span className="flex items-center gap-1">
-                                                <Eye className="size-3" />
-                                                {article.views.toLocaleString('id-ID')} dibaca
-                                            </span> */}
                                         </div>
                                     </div>
                                 </div>

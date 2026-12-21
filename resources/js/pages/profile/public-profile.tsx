@@ -6,7 +6,7 @@ import { GradientPlaceholder } from '@/components/welcome/gradient-placeholder';
 import { PaginationNav } from '@/components/ui/pagination-nav';
 import { imageUrl } from '@/lib/utils';
 import {
-    Calendar, Clock, Eye, Globe, ChevronRight,
+    Calendar, Clock, Globe, ChevronRight,
     ArrowLeft, UserPlus, UserCheck,
 } from 'lucide-react';
 
@@ -290,10 +290,6 @@ export default function PublicProfile({ profileUser, articles }: Props) {
                                                             {formatDate(article.published_at)}
                                                         </span>
                                                     )}
-                                                    <span className="flex items-center gap-1">
-                                                        <Eye className="size-3" />
-                                                        {article.views.toLocaleString('id-ID')} dibaca
-                                                    </span>
                                                 </div>
                                             </div>
                                         </a>

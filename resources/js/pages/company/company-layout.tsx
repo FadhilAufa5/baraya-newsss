@@ -17,7 +17,6 @@ import {
     Calendar,
     Flame,
     Clock,
-    Eye,
     TrendingUp,
     Sparkles,
 } from 'lucide-react';
@@ -270,15 +269,6 @@ export function CompanyLayout({
                                                                 <Clock className="size-2.5" />
                                                                 {formatDateShort(art.published_at)}
                                                             </span>
-                                                            {art.views !== undefined && (
-                                                                <>
-                                                                    <span>•</span>
-                                                                    <span className="flex items-center gap-0.5">
-                                                                        <Eye className="size-2.5" />
-                                                                        {art.views.toLocaleString('id-ID')}
-                                                                    </span>
-                                                                </>
-                                                            )}
                                                         </div>
                                                     </div>
 

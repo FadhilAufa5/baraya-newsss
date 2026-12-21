@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Clock, Eye, Flame, Tag, X } from 'lucide-react';
+import { Calendar, Clock, Flame, Tag, X } from 'lucide-react';
 import { AdBanner } from '@/components/welcome/ad-banner';
 import { CategoryBadge } from '@/components/welcome/category-badge';
 import { imageUrl } from '@/lib/utils';
@@ -73,11 +73,6 @@ export function NewsSidebar({
                                             <span className="flex items-center gap-0.5">
                                                 <Clock className="size-2.5" />
                                                 {formatDateShort(art.published_at)}
-                                            </span>
-                                            <span>•</span>
-                                            <span className="flex items-center gap-0.5">
-                                                <Eye className="size-2.5" />
-                                                {art.views.toLocaleString('id-ID')}
                                             </span>
                                         </div>
                                     </div>

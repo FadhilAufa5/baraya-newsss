@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Eye } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { CategoryBadge } from './category-badge';
 import { GradientPlaceholder } from './gradient-placeholder';
 
@@ -52,18 +52,6 @@ export function HeroSection({ heroArticle, sideArticles }: HeroSectionProps) {
                             <Clock className="size-3" />
                             {heroArticle.published_at}
                         </span>
-                        {heroArticle.views !== undefined && (
-                            <span className="flex items-center gap-1">
-                                <Eye className="size-3" />
-                                {heroArticle.views.toLocaleString('id-ID')} views
-                            </span>
-                        )}
-                        {heroArticle.reading_time !== undefined && (
-                            <span className="flex items-center gap-1">
-                                <Clock className="size-3" />
-                                {heroArticle.reading_time} mnt baca
-                            </span>
-                        )}
                     </div>
                 </div>
             </a>
