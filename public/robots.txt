@@ -1,2 +1,5 @@
 User-agent: *
 Disallow:
+
+Sitemap: https://barayanews.id/sitemap.xml
+Sitemap: https://barayanews.id/news-sitemap.xml
