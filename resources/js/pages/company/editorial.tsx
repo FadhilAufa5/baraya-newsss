@@ -27,19 +27,19 @@ const EDITORIAL_MEMBERS = [
     },
     {
         role: 'Reporter',
-        name: 'Erik Prayoga, Meli Destianti, Faras Nabila',
+        name: 'Erik Prayoga, Meliani, Mohammad Zulmi Priyadi',
     },
     {
         role: 'Fotografer',
-        name: 'Dwi Desniar Afianti, Dias Darwati',
+        name: 'Rosa Marianka, Dias Darwati',
     },
     {
-        role: 'Marketing / Periklanan',
-        name: 'Nida Febrianti, Della Heryani',
+        role: 'Marketing / Periklanan',z
+        name: 'Nida Febrianti',
     },
     {
         role: 'Riset dan Olah Data',
-        name: 'Meli Destianti',
+        name: 'Aulia',
     },
 ];
 
@@ -164,7 +164,7 @@ export default function EditorialPage({
                         <span>PERHATIAN</span>
                     </div>
                     <blockquote className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed italic border-l-2 border-red-500 pl-3">
-                        &ldquo;Hak Cipta dilindungi Undang-undang. Dilarang mengutip sebagian atau seluruh isi pemberitaan barayanews.co.id tanpa izin dari penerbit. Pengutipan diperkenankan sepanjang hanya mencantumkan link judul dan lead berita dan tidak mengambil keseluruhan isi berita, serta diberikan link langsung ke berita dimaksud di alamat barayanews.co.id. Silahkan kontak kami untuk kepentingan redistribusi berita.&rdquo;
+                        &ldquo;Hak Cipta dilindungi Undang-undang. Dilarang mengutip sebagian atau seluruh isi pemberitaan barayanews.id tanpa izin dari penerbit. Pengutipan diperkenankan sepanjang hanya mencantumkan link judul dan lead berita dan tidak mengambil keseluruhan isi berita, serta diberikan link langsung ke berita dimaksud di alamat barayanews.id. Silahkan kontak kami untuk kepentingan redistribusi berita.&rdquo;
                     </blockquote>
                 </div>
             </div>

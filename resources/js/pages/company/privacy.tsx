@@ -44,12 +44,12 @@ export default function PrivacyPage({
                     <p>
                         Alamat situs web kami adalah:{' '}
                         <a
-                            href="https://barayanews.co.id"
+                            href="https://barayanews.id"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="font-semibold text-red-600 dark:text-red-400 hover:underline inline-flex items-center gap-1"
                         >
-                            https://barayanews.co.id
+                            https://barayanews.id
                         </a>
                     </p>
                 </section>

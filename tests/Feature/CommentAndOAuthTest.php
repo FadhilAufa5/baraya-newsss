@@ -12,7 +12,7 @@ test('google oauth login creates subscriber with long tokens and redirects back 
     config([
         'services.google.client_id' => 'test-client-id',
         'services.google.client_secret' => 'test-client-secret',
-        'services.google.redirect' => 'https://barayanews.co.id/auth/google/callback',
+        'services.google.redirect' => 'https://barayanews.id/auth/google/callback',
     ]);
 
     $longAccessToken = str_repeat('ya29.a0AbVbFe_long_google_token_', 20); // > 500 chars
@@ -56,7 +56,7 @@ test('google oauth callback handles exceptions gracefully without 500 error', fu
     config([
         'services.google.client_id' => 'test-client-id',
         'services.google.client_secret' => 'test-client-secret',
-        'services.google.redirect' => 'https://barayanews.co.id/auth/google/callback',
+        'services.google.redirect' => 'https://barayanews.id/auth/google/callback',
     ]);
 
     $providerMock = Mockery::mock(Provider::class);

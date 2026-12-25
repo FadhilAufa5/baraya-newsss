@@ -1,9 +1,8 @@
-import { Head, Link, router, usePage, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
     Eye,
     EyeOff,
-    MoreHorizontal,
     Pencil,
     Plus,
     Save,
@@ -17,18 +16,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
-import { Label } from '@/components/ui/label';
-import { PaginationNav } from '@/components/ui/pagination-nav';
-
-const ROLE_DESC: Record<string, string> = {
-    'Super Admin': 'Akses penuh ke seluruh sistem.',
-    Editor:        'Kelola & publikasikan semua berita.',
-    Writer:        'Buat & edit berita sendiri saja.',
-    Subscriber:    'Hanya dapat melihat konten.',
-};
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -37,15 +27,24 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { PaginationNav } from '@/components/ui/pagination-nav';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 import type { Auth } from '@/types';
 
 interface Role {
@@ -67,8 +66,8 @@ interface PaginatedUsers {
     last_page: number;
     per_page: number;
     total: number;
-    from: number;
-    to: number;
+    from: number | null;
+    to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 }
 
@@ -76,63 +75,293 @@ interface PageProps {
     auth: Auth;
     users: PaginatedUsers;
     roles: Role[];
-    filters: { search?: string; role?: string };
+    filters: { search?: string; role?: string } | [];
     flash?: { success?: string; error?: string };
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
-const ROLE_COLORS: Record<string, string> = {
-    'Super Admin': 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800',
-    Editor:        'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800',
-    Writer:        'bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-400 dark:border-violet-800',
-    Subscriber:    'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800',
+const ROLE_DESC: Record<string, string> = {
+    'Super Admin': 'Akses penuh ke seluruh sistem.',
+    Editor: 'Kelola & publikasikan semua berita.',
+    Writer: 'Buat & edit berita sendiri saja.',
+    Subscriber: 'Hanya dapat melihat konten.',
 };
 
-function RoleBadge({ name }: { name: string }) {
-    const cls = ROLE_COLORS[name] ?? 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300';
+function getInitials(name: string) {
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+}
+
+interface UserFormValues {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+    roles: string[];
+}
+
+interface UserFormFieldsProps {
+    idPrefix: string;
+    data: UserFormValues;
+    errors: Partial<Record<keyof UserFormValues, string>>;
+    roles: Role[];
+    isEdit?: boolean;
+    showPass: boolean;
+    showConfirm: boolean;
+    onToggleShowPass: () => void;
+    onToggleShowConfirm: () => void;
+    onChangeField: (field: 'name' | 'email' | 'password' | 'password_confirmation', value: string) => void;
+    onToggleRole: (roleName: string) => void;
+}
+
+function UserFormFields({
+    idPrefix,
+    data,
+    errors,
+    roles,
+    isEdit = false,
+    showPass,
+    showConfirm,
+    onToggleShowPass,
+    onToggleShowConfirm,
+    onChangeField,
+    onToggleRole,
+}: UserFormFieldsProps) {
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${cls}`}>
-            <Shield className="size-2.5" />{name}
-        </span>
+        <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                    <Label htmlFor={`${idPrefix}-name`}>
+                        Nama Lengkap <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                        id={`${idPrefix}-name`}
+                        placeholder="Nama lengkap"
+                        value={data.name}
+                        onChange={(e) => onChangeField('name', e.target.value)}
+                        autoComplete="off"
+                    />
+                    <InputError message={errors.name} />
+                </div>
+
+                <div className="space-y-1.5">
+                    <Label htmlFor={`${idPrefix}-email`}>
+                        Email <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                        id={`${idPrefix}-email`}
+                        type="email"
+                        placeholder="contoh@email.com"
+                        value={data.email}
+                        onChange={(e) => onChangeField('email', e.target.value)}
+                        autoComplete="off"
+                    />
+                    <InputError message={errors.email} />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                    <Label htmlFor={`${idPrefix}-password`}>
+                        {isEdit ? (
+                            <>
+                                Password Baru{' '}
+                                <span className="ml-1 text-[10px] font-normal text-muted-foreground">(opsional)</span>
+                            </>
+                        ) : (
+                            <>
+                                Password <span className="text-destructive">*</span>
+                            </>
+                        )}
+                    </Label>
+                    <div className="relative">
+                        <Input
+                            id={`${idPrefix}-password`}
+                            type={showPass ? 'text' : 'password'}
+                            placeholder={isEdit ? 'Biarkan kosong jika tidak diubah' : 'Min. 8 karakter'}
+                            value={data.password}
+                            onChange={(e) => onChangeField('password', e.target.value)}
+                        />
+                        <button
+                            type="button"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/85"
+                            onClick={onToggleShowPass}
+                        >
+                            {showPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                    </div>
+                    <InputError message={errors.password} />
+                </div>
+
+                <div className="space-y-1.5">
+                    <Label htmlFor={`${idPrefix}-password-confirmation`}>
+                        Konfirmasi Password {!isEdit && <span className="text-destructive">*</span>}
+                    </Label>
+                    <div className="relative">
+                        <Input
+                            id={`${idPrefix}-password-confirmation`}
+                            type={showConfirm ? 'text' : 'password'}
+                            placeholder={isEdit ? 'Ulangi password baru' : 'Ulangi password'}
+                            value={data.password_confirmation}
+                            onChange={(e) => onChangeField('password_confirmation', e.target.value)}
+                        />
+                        <button
+                            type="button"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/85"
+                            onClick={onToggleShowConfirm}
+                        >
+                            {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                <Label>
+                    Hak Akses (Role) <span className="text-destructive">*</span>
+                </Label>
+                <div className="grid max-h-48 grid-cols-1 gap-3 overflow-y-auto rounded-xl border bg-muted/10 p-1.5 sm:grid-cols-2">
+                    {roles.map((r) => {
+                        const selected = data.roles.includes(r.name);
+                        return (
+                            <button
+                                key={r.id}
+                                type="button"
+                                onClick={() => onToggleRole(r.name)}
+                                className={`flex items-start gap-2.5 rounded-xl border bg-card p-3.5 text-left transition-all ${
+                                    selected
+                                        ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                                        : 'border-border hover:border-primary/40 hover:bg-muted/30'
+                                }`}
+                            >
+                                <div
+                                    className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                                        selected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
+                                    }`}
+                                >
+                                    {selected && (
+                                        <span className="text-[9px] font-black text-primary-foreground">✓</span>
+                                    )}
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold">{r.name}</p>
+                                    <p className="mt-0.5 text-[10px] leading-normal text-muted-foreground">
+                                        {ROLE_DESC[r.name] ?? 'Role kustom'}
+                                    </p>
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+                <InputError message={errors.roles} />
+            </div>
+        </>
     );
 }
 
-function getInitials(name: string) {
-    return name.split(' ').filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase();
-}
-
-function getAvatarColor(name: string) {
-    const colors = ['bg-red-500', 'bg-blue-500', 'bg-violet-500', 'bg-emerald-500', 'bg-amber-500', 'bg-pink-500', 'bg-indigo-500'];
-    return colors[name.charCodeAt(0) % colors.length];
-}
-
-export default function UsersIndex({ users, roles, filters, flash }: PageProps) {
+export default function UsersIndex({ users, roles, filters: rawFilters, flash }: PageProps) {
     const { auth } = usePage<PageProps>().props;
+    const filters = Array.isArray(rawFilters) ? {} : (rawFilters ?? {});
+
     const [search, setSearch] = useState(filters.search ?? '');
     const [role, setRole] = useState(filters.role ?? 'all');
     const [deleteTarget, setDeleteTarget] = useState<UserItem | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
+    const [editTarget, setEditTarget] = useState<UserItem | null>(null);
     const [showPass, setShowPass] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
+    const [showEditPass, setShowEditPass] = useState(false);
+    const [showEditConfirm, setShowEditConfirm] = useState(false);
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm<UserFormValues>({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
-        roles: [] as string[],
+        roles: [],
     });
 
-    const toggleRole = (name: string) => {
-        setData('roles', data.roles.includes(name)
-            ? data.roles.filter(r => r !== name)
-            : [...data.roles, name]
+    const editForm = useForm<UserFormValues>({
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+        roles: [],
+    });
+
+    const buildQuery = (s = search, r = role, page?: number) => {
+        const query: Record<string, string | number> = {};
+        if (s.trim()) query.search = s.trim();
+        if (r && r !== 'all') query.role = r;
+        if (page && page > 1) query.page = page;
+        return query;
+    };
+
+    const applyFilter = (s = search, r = role) => {
+        router.get('/users', buildQuery(s, r), {
+            preserveState: true,
+            replace: true,
+        });
+    };
+
+    const handlePageChange = (page: number) => {
+        router.get(
+            '/users',
+            buildQuery(filters.search ?? search, filters.role ?? role, page),
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
         );
+    };
+
+    const toggleRole = (name: string) => {
+        setData(
+            'roles',
+            data.roles.includes(name)
+                ? data.roles.filter((r) => r !== name)
+                : [...data.roles, name],
+        );
+    };
+
+    const toggleEditRole = (name: string) => {
+        editForm.setData(
+            'roles',
+            editForm.data.roles.includes(name)
+                ? editForm.data.roles.filter((r) => r !== name)
+                : [...editForm.data.roles, name],
+        );
+    };
+
+    const openEditModal = (user: UserItem) => {
+        editForm.clearErrors();
+        editForm.setData({
+            name: user.name,
+            email: user.email,
+            password: '',
+            password_confirmation: '',
+            roles: user.roles.map((r) => r.name),
+        });
+        setShowEditPass(false);
+        setShowEditConfirm(false);
+        setEditTarget(user);
+    };
+
+    const closeEditModal = () => {
+        setEditTarget(null);
+        editForm.reset();
+        editForm.clearErrors();
     };
 
     const submitCreate = (e: React.FormEvent) => {
         e.preventDefault();
         post('/users', {
+            preserveScroll: true,
             onSuccess: () => {
                 setCreateOpen(false);
                 reset();
@@ -141,218 +370,276 @@ export default function UsersIndex({ users, roles, filters, flash }: PageProps) 
         });
     };
 
-    const applyFilter = (s = search, r = role) => {
-        router.get('/users', { search: s || undefined, role: r !== 'all' ? r : undefined }, { preserveState: true, replace: true });
+    const submitEdit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editTarget) return;
+        editForm.put(`/users/${editTarget.id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                closeEditModal();
+            },
+        });
     };
 
     const handleDelete = () => {
         if (!deleteTarget) return;
-        router.delete(`/users/${deleteTarget.id}`, { onSuccess: () => setDeleteTarget(null) });
+        router.delete(`/users/${deleteTarget.id}`, {
+            preserveScroll: true,
+            onSuccess: () => setDeleteTarget(null),
+        });
     };
 
     const isSelf = (user: UserItem) => user.id === auth.user.id;
+    const hasActiveFilters = Boolean(search.trim() || role !== 'all');
 
     return (
         <>
             <Head title="Manajemen User" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-5 p-4 md:p-6">
                 {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Manajemen User</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Kelola pengguna dan hak akses mereka dalam sistem.
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                            Manajemen User
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Kelola akun pengguna dan peran akses dalam sistem.
                         </p>
                     </div>
-                    <Button onClick={() => setCreateOpen(true)} className="gap-2 shrink-0">
-                        <Plus className="size-4" /> Tambah User
+
+                    <Button onClick={() => setCreateOpen(true)} size="sm" className="gap-1.5 self-start sm:self-auto">
+                        <Plus className="size-4" />
+                        Tambah User
                     </Button>
                 </div>
 
                 {/* Flash Message */}
                 {flash?.success && (
-                    <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400">
-                        <UserCheck className="size-4 shrink-0" />
-                        {flash.success}
+                    <div className="flex items-center gap-2.5 rounded-lg border bg-card px-4 py-3 text-sm text-foreground">
+                        <UserCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span>{flash.success}</span>
                     </div>
                 )}
                 {flash?.error && (
-                    <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+                    <div className="flex items-center gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                         <AlertTriangle className="size-4 shrink-0" />
-                        {flash.error}
+                        <span>{flash.error}</span>
                     </div>
                 )}
 
-                {/* Stats */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {[
-                        { label: 'Total User', value: users.total, icon: Users, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-900/30' },
-                        { label: 'Total Role', value: roles.length, icon: Shield, color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-100 dark:bg-violet-900/30' },
-                    ].map((stat) => {
-                        const Icon = stat.icon;
-                        return (
-                            <Card key={stat.label} className="relative overflow-hidden">
-                                <CardContent className="p-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`rounded-lg p-2 ${stat.bg}`}>
-                                            <Icon className={`size-5 ${stat.color}`} />
-                                        </div>
-                                        <div>
-                                            <p className="text-xl font-bold">{stat.value}</p>
-                                            <p className="text-xs text-muted-foreground">{stat.label}</p>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
-                </div>
-
-                {/* Filters */}
-                <Card>
-                    <CardContent className="p-4">
-                        <div className="flex flex-wrap gap-3">
-                            <div className="relative flex-1 min-w-48">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                {/* Unified Clean Table Card */}
+                <Card className="overflow-hidden py-0 shadow-2xs">
+                    {/* Toolbar */}
+                    <div className="flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="flex flex-1 flex-wrap items-center gap-2">
+                            <div className="relative w-full sm:w-64">
+                                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     placeholder="Cari nama atau email..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && applyFilter()}
-                                    className="pl-9 h-10"
+                                    className="h-9 pl-9 pr-8"
                                 />
+                                {search && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearch('');
+                                            applyFilter('', role);
+                                        }}
+                                        aria-label="Hapus pencarian"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                    >
+                                        <X className="size-3.5" />
+                                    </button>
+                                )}
                             </div>
-                            <Select value={role} onValueChange={(v) => { setRole(v); applyFilter(search, v); }}>
-                                <SelectTrigger className="w-40 h-10">
+
+                            <Select
+                                value={role}
+                                onValueChange={(v) => {
+                                    setRole(v);
+                                    applyFilter(search, v);
+                                }}
+                            >
+                                <SelectTrigger className="h-9 w-full sm:w-44">
                                     <SelectValue placeholder="Semua Role" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">Semua Role</SelectItem>
                                     {roles.map((r) => (
-                                        <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>
+                                        <SelectItem key={r.id} value={r.name}>
+                                            {r.name}
+                                        </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Button onClick={() => applyFilter()} className="h-10 px-5">
-                                <Search className="size-4 mr-2" />Cari
+
+                            <Button variant="secondary" size="sm" onClick={() => applyFilter()} className="h-9 px-3.5">
+                                Cari
                             </Button>
-                            {(search || role !== 'all') && (
-                                <Button variant="ghost" className="h-10 gap-1.5 text-muted-foreground" onClick={() => { setSearch(''); setRole('all'); applyFilter('', 'all'); }}>
-                                    <X className="size-3.5" /> Reset
+
+                            {hasActiveFilters && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-9 gap-1 text-muted-foreground"
+                                    onClick={() => {
+                                        setSearch('');
+                                        setRole('all');
+                                        applyFilter('', 'all');
+                                    }}
+                                >
+                                    <X className="size-3.5" />
+                                    Reset
                                 </Button>
                             )}
                         </div>
-                    </CardContent>
-                </Card>
 
-                {/* Table */}
-                <Card>
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-base">
-                            Daftar Pengguna
-                            <span className="ml-2 text-sm font-normal text-muted-foreground">({users.from ?? 0}–{users.to ?? 0} dari {users.total})</span>
-                        </CardTitle>
-                        <CardDescription>Klik menu aksi untuk mengedit atau menghapus pengguna.</CardDescription>
-                    </CardHeader>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 font-medium text-foreground">
+                                <Users className="size-3.5 text-muted-foreground" />
+                                {users.total.toLocaleString('id-ID')} pengguna
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 font-medium text-foreground">
+                                <Shield className="size-3.5 text-muted-foreground" />
+                                {roles.length} role
+                            </span>
+                        </div>
+                    </div>
+
                     <CardContent className="p-0">
                         {users.data.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
-                                <div className="flex size-16 items-center justify-center rounded-2xl bg-muted">
-                                    <Users className="size-8 text-muted-foreground/40" />
+                            <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+                                <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+                                    <Users className="size-5 text-muted-foreground" />
                                 </div>
-                                <div>
-                                    <p className="font-semibold">Tidak ada user ditemukan</p>
-                                    <p className="mt-1 text-sm text-muted-foreground">Coba ubah filter pencarian Anda.</p>
-                                </div>
+                                <p className="text-sm font-medium">Tidak ada pengguna ditemukan</p>
+                                <p className="text-xs text-muted-foreground">
+                                    Coba ubah kata kunci pencarian atau filter role.
+                                </p>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
-                                    <thead className="border-b bg-muted/30">
-                                        <tr>
-                                            <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Pengguna</th>
-                                            <th className="px-4 py-3 text-left font-semibold text-muted-foreground hidden sm:table-cell">Email</th>
-                                            <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Role</th>
-                                            <th className="px-4 py-3 text-left font-semibold text-muted-foreground hidden md:table-cell">Bergabung</th>
-                                            <th className="px-4 py-3 text-right font-semibold text-muted-foreground">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border">
-                                        {users.data.map((user) => (
-                                            <tr key={user.id} className="group transition-colors hover:bg-muted/30">
-                                                <td className="px-4 py-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${getAvatarColor(user.name)}`}>
-                                                            {getInitials(user.name)}
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-semibold leading-tight">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow className="bg-muted/30 hover:bg-muted/30">
+                                        <TableHead className="pl-4">Pengguna</TableHead>
+                                        <TableHead className="hidden sm:table-cell">Email</TableHead>
+                                        <TableHead>Role</TableHead>
+                                        <TableHead className="hidden md:table-cell">Bergabung</TableHead>
+                                        <TableHead className="w-24 pr-4 text-right">Aksi</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {users.data.map((user) => (
+                                        <TableRow key={user.id}>
+                                            <TableCell className="pl-4 py-3">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-muted text-xs font-semibold text-foreground/80">
+                                                        {getInitials(user.name)}
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className="truncate font-medium text-foreground">
                                                                 {user.name}
-                                                                {isSelf(user) && <span className="ml-2 text-[10px] font-normal text-muted-foreground">(Anda)</span>}
-                                                            </p>
-                                                            <p className="text-xs text-muted-foreground sm:hidden">{user.email}</p>
+                                                            </span>
+                                                            {isSelf(user) && (
+                                                                <Badge variant="secondary" className="h-4 px-1.5 text-[10px] font-medium">
+                                                                    Anda
+                                                                </Badge>
+                                                            )}
                                                         </div>
+                                                        <p className="truncate text-xs text-muted-foreground sm:hidden">
+                                                            {user.email}
+                                                        </p>
                                                     </div>
-                                                </td>
-                                                <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{user.email}</td>
-                                                <td className="px-4 py-3">
-                                                    <div className="flex flex-wrap gap-1">
-                                                        {user.roles.length > 0
-                                                            ? user.roles.map((r) => <RoleBadge key={r.id} name={r.name} />)
-                                                            : <span className="text-xs text-muted-foreground">—</span>
-                                                        }
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-3 text-xs text-muted-foreground hidden md:table-cell">
-                                                    {new Date(user.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                                </td>
-                                                <td className="px-4 py-3 text-right">
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <Button variant="ghost" size="icon" className="size-8">
-                                                                <MoreHorizontal className="size-4" />
-                                                            </Button>
-                                                        </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end" className="w-40">
-                                                            <DropdownMenuItem asChild>
-                                                                <Link href={`/users/${user.id}/edit`} className="flex items-center gap-2">
-                                                                    <Pencil className="size-3.5" /> Edit
-                                                                </Link>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuSeparator />
-                                                            <DropdownMenuItem
-                                                                className="text-destructive focus:text-destructive"
-                                                                disabled={isSelf(user)}
-                                                                onClick={() => !isSelf(user) && setDeleteTarget(user)}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="hidden text-muted-foreground sm:table-cell">
+                                                {user.email}
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {user.roles.length > 0 ? (
+                                                        user.roles.map((r) => (
+                                                            <Badge
+                                                                key={r.id}
+                                                                variant="outline"
+                                                                className="font-normal text-foreground/85"
                                                             >
-                                                                <Trash2 className="size-3.5 mr-2" /> Hapus
-                                                            </DropdownMenuItem>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                                                                {r.name}
+                                                            </Badge>
+                                                        ))
+                                                    ) : (
+                                                        <span className="text-xs text-muted-foreground">—</span>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
+                                                {new Date(user.created_at).toLocaleDateString('id-ID', {
+                                                    day: 'numeric',
+                                                    month: 'short',
+                                                    year: 'numeric',
+                                                })}
+                                            </TableCell>
+                                            <TableCell className="pr-4 text-right">
+                                                <div className="inline-flex items-center justify-end gap-1">
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-8 text-muted-foreground hover:text-foreground"
+                                                        onClick={() => openEditModal(user)}
+                                                        aria-label={`Edit ${user.name}`}
+                                                    >
+                                                        <Pencil className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-8 text-muted-foreground hover:text-destructive"
+                                                        disabled={isSelf(user)}
+                                                        onClick={() => !isSelf(user) && setDeleteTarget(user)}
+                                                        aria-label={`Hapus ${user.name}`}
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         )}
 
-                        {/* Pagination */}
-                        {users.last_page > 1 && (
-                            <PaginationNav
-                                currentPage={users.current_page}
-                                lastPage={users.last_page}
-                                links={users.links}
-                                onPageChange={(page) => router.get('/users', { ...filters, page }, { preserveState: true })}
-                                variant="admin"
-                                className="border-t px-4 py-3"
-                                summary={
-                                    <p className="text-xs text-muted-foreground">
-                                        Halaman {users.current_page} dari {users.last_page}
-                                    </p>
-                                }
-                            />
+                        {/* Footer & Pagination */}
+                        {users.total > 0 && (
+                            <div className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row">
+                                <p className="text-xs text-muted-foreground tabular-nums">
+                                    Menampilkan <span className="font-medium text-foreground">{users.from ?? 0}–{users.to ?? 0}</span> dari{' '}
+                                    <span className="font-medium text-foreground">{users.total.toLocaleString('id-ID')}</span> pengguna
+                                    {users.last_page > 1 && (
+                                        <span className="text-muted-foreground">
+                                            {' '}· Halaman {users.current_page} dari {users.last_page}
+                                        </span>
+                                    )}
+                                </p>
+
+                                {users.last_page > 1 && (
+                                    <PaginationNav
+                                        currentPage={users.current_page}
+                                        lastPage={users.last_page}
+                                        links={users.links}
+                                        onPageChange={handlePageChange}
+                                        variant="admin"
+                                        tone="neutral"
+                                        preserveState={true}
+                                        preserveScroll={true}
+                                    />
+                                )}
+                            </div>
                         )}
                     </CardContent>
                 </Card>
@@ -371,22 +658,28 @@ export default function UsersIndex({ users, roles, filters, flash }: PageProps) 
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setDeleteTarget(null)}>Batal</Button>
+                        <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+                            Batal
+                        </Button>
                         <Button variant="destructive" onClick={handleDelete}>
-                            <Trash2 className="size-4 mr-2" /> Hapus
+                            <Trash2 className="mr-2 size-4" />
+                            Hapus
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
             {/* Create Dialog */}
-            <Dialog open={createOpen} onOpenChange={(open) => {
-                if (!open) {
-                    setCreateOpen(false);
-                    reset();
-                    clearErrors();
-                }
-            }}>
+            <Dialog
+                open={createOpen}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setCreateOpen(false);
+                        reset();
+                        clearErrors();
+                    }
+                }}
+            >
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
@@ -399,107 +692,75 @@ export default function UsersIndex({ users, roles, filters, flash }: PageProps) 
                     </DialogHeader>
 
                     <form onSubmit={submitCreate} className="space-y-4 py-2">
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="name">Nama Lengkap <span className="text-destructive">*</span></Label>
-                                <Input
-                                    id="name"
-                                    placeholder="Nama lengkap"
-                                    value={data.name}
-                                    onChange={e => setData('name', e.target.value)}
-                                    autoComplete="off"
-                                />
-                                <InputError message={errors.name} />
-                            </div>
+                        <UserFormFields
+                            idPrefix="create"
+                            data={data}
+                            errors={errors}
+                            roles={roles}
+                            showPass={showPass}
+                            showConfirm={showConfirm}
+                            onToggleShowPass={() => setShowPass((v) => !v)}
+                            onToggleShowConfirm={() => setShowConfirm((v) => !v)}
+                            onChangeField={(field, value) => setData(field, value)}
+                            onToggleRole={toggleRole}
+                        />
 
-                            <div className="space-y-1.5">
-                                <Label htmlFor="email">Email <span className="text-destructive">*</span></Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    placeholder="contoh@email.com"
-                                    value={data.email}
-                                    onChange={e => setData('email', e.target.value)}
-                                    autoComplete="off"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="password">Password <span className="text-destructive">*</span></Label>
-                                <div className="relative">
-                                    <Input
-                                        id="password"
-                                        type={showPass ? 'text' : 'password'}
-                                        placeholder="Min. 8 karakter"
-                                        value={data.password}
-                                        onChange={e => setData('password', e.target.value)}
-                                    />
-                                    <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/85" onClick={() => setShowPass(v => !v)}>
-                                        {showPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                                    </button>
-                                </div>
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label htmlFor="password_confirmation">Konfirmasi Password <span className="text-destructive">*</span></Label>
-                                <div className="relative">
-                                    <Input
-                                        id="password_confirmation"
-                                        type={showConfirm ? 'text' : 'password'}
-                                        placeholder="Ulangi password"
-                                        value={data.password_confirmation}
-                                        onChange={e => setData('password_confirmation', e.target.value)}
-                                    />
-                                    <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/85" onClick={() => setShowConfirm(v => !v)}>
-                                        {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label>Hak Akses (Role) <span className="text-destructive">*</span></Label>
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-h-48 overflow-y-auto p-1.5 border rounded-xl bg-muted/10">
-                                {roles.map((r) => {
-                                    const selected = data.roles.includes(r.name);
-                                    return (
-                                        <button
-                                            key={r.id}
-                                            type="button"
-                                            onClick={() => toggleRole(r.name)}
-                                            className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-left transition-all bg-card ${selected
-                                                ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                                                : 'border-border hover:border-primary/40 hover:bg-muted/30'}`}
-                                        >
-                                            <div className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${selected ? 'border-primary bg-primary' : 'border-muted-foreground/40'}`}>
-                                                {selected && <span className="text-[9px] font-black text-primary-foreground">✓</span>}
-                                            </div>
-                                            <div>
-                                                <p className="text-xs font-semibold">{r.name}</p>
-                                                <p className="text-[10px] text-muted-foreground mt-0.5 leading-normal">{ROLE_DESC[r.name] ?? 'Role kustom'}</p>
-                                            </div>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                            <InputError message={errors.roles} />
-                        </div>
-
-                        <DialogFooter className="pt-2 border-t mt-4">
-                            <Button type="button" variant="outline" onClick={() => {
-                                setCreateOpen(false);
-                                reset();
-                                clearErrors();
-                            }}>
+                        <DialogFooter className="mt-4 border-t pt-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                    setCreateOpen(false);
+                                    reset();
+                                    clearErrors();
+                                }}
+                            >
                                 Batal
                             </Button>
                             <Button type="submit" disabled={processing} className="gap-1.5">
                                 <Save className="size-4" />
                                 {processing ? 'Menyimpan...' : 'Simpan User'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Edit Dialog */}
+            <Dialog open={!!editTarget} onOpenChange={(open) => !open && closeEditModal()}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                            <User className="size-5 text-primary" />
+                            Edit User
+                        </DialogTitle>
+                        <DialogDescription>
+                            Perbarui informasi dan hak akses pengguna. Kosongkan password jika tidak ingin menggantinya.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={submitEdit} className="space-y-4 py-2">
+                        <UserFormFields
+                            idPrefix="edit"
+                            data={editForm.data}
+                            errors={editForm.errors}
+                            roles={roles}
+                            isEdit
+                            showPass={showEditPass}
+                            showConfirm={showEditConfirm}
+                            onToggleShowPass={() => setShowEditPass((v) => !v)}
+                            onToggleShowConfirm={() => setShowEditConfirm((v) => !v)}
+                            onChangeField={(field, value) => editForm.setData(field, value)}
+                            onToggleRole={toggleEditRole}
+                        />
+
+                        <DialogFooter className="mt-4 border-t pt-2">
+                            <Button type="button" variant="outline" onClick={closeEditModal}>
+                                Batal
+                            </Button>
+                            <Button type="submit" disabled={editForm.processing} className="gap-1.5">
+                                <Save className="size-4" />
+                                {editForm.processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                             </Button>
                         </DialogFooter>
                     </form>

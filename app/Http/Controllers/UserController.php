@@ -19,8 +19,12 @@ class UserController extends Controller
         Gate::authorize('manage users');
 
         $users = User::with('roles')
-            ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%{$s}%")
-                ->orWhere('email', 'like', "%{$s}%"))
+            ->when($request->search, function ($q, $s) {
+                $q->where(function ($sub) use ($s) {
+                    $sub->where('name', 'like', "%{$s}%")
+                        ->orWhere('email', 'like', "%{$s}%");
+                });
+            })
             ->when($request->role, fn ($q, $r) => $q->whereHas('roles', fn ($rq) => $rq->where('name', $r)))
             ->latest()
             ->paginate(15)

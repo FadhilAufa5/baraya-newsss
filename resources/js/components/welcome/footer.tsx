@@ -42,7 +42,7 @@ export function Footer({ user }: FooterProps) {
                             <span className="font-black text-2xl text-white tracking-tight">Mandiri</span>
                         </div>
                         <p className="text-xs text-gray-400 leading-relaxed mb-4">
-                            PT. Kreasi Baraya Mandiri adalah sebuah perusahaan yang bergerak di bidang media yang menaungi website portal berita barayanews.co.id untuk menayangkan berita terkini dan terpercaya.
+                            PT. Kreasi Baraya Mandiri adalah sebuah perusahaan yang bergerak di bidang media yang menaungi website portal berita barayanews.id untuk menayangkan berita terkini dan terpercaya.
                         </p>
 
                         {/* Social Media Icons */}

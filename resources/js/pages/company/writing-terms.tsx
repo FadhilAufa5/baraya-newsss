@@ -33,8 +33,8 @@ const GENERAL_TERMS = [
 const RULES = [
     'Tulisan tidak boleh copas milik orang lain. Jika harus di tulis ulang (rewrite), sertakan sumber aslinya. Dan belum diterbitkan di media lain atau blog pribadi.',
     'Khusus resensi / review film, diusahakan film terbaru atau film mulai tahun 2019an.',
-    'Hak cipta setiap karya tulis adalah milik kontributor dan bertanggung jawab atas tulisannya. BarayaNews.co.id hanya memiliki hak untuk menayangkan dan mengedit karya tersebut.',
-    'Redaktur BarayaNews.co.id berhak menyunting tulisan dan menentukan apakah boleh ditayangkan atau tidak.',
+    'Hak cipta setiap karya tulis adalah milik kontributor dan bertanggung jawab atas tulisannya. barayanews.id hanya memiliki hak untuk menayangkan dan mengedit karya tersebut.',
+    'Redaktur barayanews.id berhak menyunting tulisan dan menentukan apakah boleh ditayangkan atau tidak.',
     'Masa peninjauan oleh redaktur adalah paling cepat 1 Minggu setelah tulisan di-submit, bila tidak layak maka otomatis akan dihapus, dan bila tulisan kamu lolos maka akan ditayangkan sesuai jadwal + akan dipost juga di medsos Official, pastikan kamu sudah follow/like ya.',
     'Jika kamu adalah kontributor yang karyanya sudah dimuat disini, kamu tidak boleh menerbitkan ulang karyamu di tempat atau media lain.',
     'Dan jangan lupa SHARE tulisanmu di Medsos.',
@@ -58,7 +58,7 @@ export default function WritingTermsPage({
     return (
         <CompanyLayout
             title="Syarat Karya Tulis"
-            subtitle="Panduan dan ketentuan pengiriman artikel opini, esai, dan karya tulis pembaca di BarayaNews.co.id."
+            subtitle="Panduan dan ketentuan pengiriman artikel opini, esai, dan karya tulis pembaca di barayanews.id."
             activeSlug="writing-terms"
             lastUpdated="16 Oktober 2026"
             beritaTerpopuler={beritaTerpopuler}
@@ -78,12 +78,12 @@ export default function WritingTermsPage({
                             Kanal Opini & Publikasi
                         </span>
                         <a
-                            href="https://barayanews.co.id"
+                            href="https://barayanews.id"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-red-600"
                         >
-                            barayanews.co.id
+                            barayanews.id
                         </a>
                     </div>
                 </div>
@@ -92,7 +92,7 @@ export default function WritingTermsPage({
                     <div className="flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 pb-2">
                         <PenTool className="size-4 text-red-600" />
                         <h2 className="font-bold text-base text-gray-900 dark:text-white">
-                            Syarat Umum Yang Dimuat oleh BarayaNews.co.id
+                            Syarat Umum Yang Dimuat oleh barayanews.id
                         </h2>
                     </div>
 

@@ -94,6 +94,7 @@ export interface PaginationNavProps {
     links?: PaginationLinkItem[];
     onPageChange?: (page: number) => void;
     variant?: 'portal' | 'admin';
+    tone?: 'brand' | 'neutral';
     preserveState?: boolean;
     preserveScroll?: boolean;
     summary?: React.ReactNode;
@@ -106,6 +107,7 @@ export function PaginationNav({
     links,
     onPageChange,
     variant = 'admin',
+    tone = 'brand',
     preserveState = true,
     preserveScroll = false,
     summary,
@@ -240,8 +242,12 @@ export function PaginationNav({
                                 'h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium tabular-nums transition-all whitespace-nowrap',
                                 isMobile ? 'min-w-8' : 'min-w-8',
                                 item === safeCurrent
-                                    ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-xs'
-                                    : 'hover:border-red-400 hover:text-red-600 dark:hover:text-red-400',
+                                    ? tone === 'neutral'
+                                        ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
+                                        : 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-xs'
+                                    : tone === 'neutral'
+                                        ? 'hover:bg-accent hover:text-accent-foreground'
+                                        : 'hover:border-red-400 hover:text-red-600 dark:hover:text-red-400',
                             )}
                         >
                             {item}
